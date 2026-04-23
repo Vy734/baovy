@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const Registration = require('../models/danhsachdangky'); 
+const Registration = require('../models/danhsachdangky');
 const User = require('../models/User');
-const LopHoc = require('../models/lophoc'); 
+const LopHoc = require('../models/lophoc');
 const KhoaHoc = require('../models/khoahoc');
 const ExcelJS = require('exceljs');
 
@@ -12,17 +12,17 @@ router.get('/', async (req, res) => {
         let conditions = [];
 
         if (classId) {
-            conditions.push({ classId: classId }); 
+            conditions.push({ classId: classId });
         }
 
         if (courseId) {
             const classesInCourse = await LopHoc.find({ courseId: courseId }).select('_id');
             const classIds = classesInCourse.map(c => c._id);
-            conditions.push({ classId: { $in: classIds } }); 
+            conditions.push({ classId: { $in: classIds } });
         }
 
         if (status) {
-            conditions.push({ registrationStatus: status }); 
+            conditions.push({ registrationStatus: status });
         }
 
         let query = conditions.length > 0 ? { $and: conditions } : {};
@@ -31,9 +31,9 @@ router.get('/', async (req, res) => {
             .populate('studentId')
             .populate({
                 path: 'classId',
-                populate: { path: 'courseId' } 
+                populate: { path: 'courseId' }
             })
-            .sort({ registrationDate: -1 }); 
+            .sort({ registrationDate: -1 });
 
         if (search && registrations) {
             const searchLower = search.toLowerCase();
@@ -44,18 +44,18 @@ router.get('/', async (req, res) => {
             });
         }
 
-        const students = await User.find({ role: 'hocvien' }); 
+        const students = await User.find({ role: 'hocvien' });
         const classes = await LopHoc.find();
-        const allCourses = await KhoaHoc.find(); 
+        const allCourses = await KhoaHoc.find();
 
-        res.render('danhsachdangky', { 
+        res.render('danhsachdangky', {
             title: 'Danh sách đăng ký - Khai Trí',
-            layout: 'layouts/admin', 
+            layout: 'layouts/admin',
             registrations,
-            students,   
+            students,
             classes,
-            allCourses, 
-            filters: { classId, courseId, status, search } 
+            allCourses,
+            filters: { classId, courseId, status, search }
         });
     } catch (err) {
         console.error(err);
@@ -71,7 +71,7 @@ router.get('/them', async (req, res) => {
         const students = await User.find({ role: 'hocvien' });
         const classes = await LopHoc.find();
         const allCourses = await KhoaHoc.find();
-        res.render('themghidanhmoi', { 
+        res.render('themghidanhmoi', {
             title: 'Thêm ghi danh mới - Khai Trí',
             layout: 'layouts/admin',
             students: students,
@@ -88,15 +88,15 @@ router.get('/them', async (req, res) => {
 // Xử lý thêm mới 
 router.post('/them', async (req, res) => {
     try {
-        const { 
-            studentId, 
-            classId, 
-            registrationStatus, 
-            paidAmount, 
-            paymentMethod, 
-            feeNote 
+        const {
+            studentId,
+            classId,
+            registrationStatus,
+            paidAmount,
+            paymentMethod,
+            feeNote
         } = req.body;
-        
+
         const cleanAmount = typeof paidAmount === 'string' ? paidAmount.replace(/\./g, '') : paidAmount;
 
         let tuitionStatusValue = 'Còn nợ';
@@ -108,12 +108,12 @@ router.post('/them', async (req, res) => {
             studentId,
             classId,
             registrationStatus: registrationStatus,
-            tuitionStatus: tuitionStatusValue,      
+            tuitionStatus: tuitionStatusValue,
             paidAmount: Number(cleanAmount) || 0,
             paymentMethod: paymentMethod,
             feeNote: feeNote
         });
-        
+
         await newReg.save();
         res.redirect('/danhsachdangky');
     } catch (err) {
@@ -125,9 +125,9 @@ router.post('/them', async (req, res) => {
 // Route Duyệt ghi danh
 router.get('/duyet/:id', async (req, res) => {
     try {
-        await Registration.findByIdAndUpdate(req.params.id, { 
+        await Registration.findByIdAndUpdate(req.params.id, {
             registrationStatus: 'Đã duyệt',
-            tuitionStatus: 'Đã hoàn thành' 
+            tuitionStatus: 'Đã hoàn thành'
         });
         res.redirect('/danhsachdangky');
     } catch (err) {
@@ -139,8 +139,8 @@ router.get('/duyet/:id', async (req, res) => {
 // Route Từ chối ghi danh
 router.get('/tuchoi/:id', async (req, res) => {
     try {
-        await Registration.findByIdAndUpdate(req.params.id, { 
-            registrationStatus: 'Từ chối' 
+        await Registration.findByIdAndUpdate(req.params.id, {
+            registrationStatus: 'Từ chối'
         });
         res.redirect('/danhsachdangky');
     } catch (err) {
@@ -166,14 +166,14 @@ router.get('/in-phieu/:id', async (req, res) => {
             .populate('studentId')
             .populate({
                 path: 'classId',
-                populate: { path: 'courseId' } 
+                populate: { path: 'courseId' }
             });
 
         if (!registration) return res.status(404).send("Không tìm thấy hồ sơ");
 
         res.render('inphieuxacnhan', {
             reg: registration,
-            layout: false 
+            layout: false
         });
     } catch (err) {
         console.error(err);
@@ -215,7 +215,7 @@ router.get('/export-excel', async (req, res) => {
         worksheet.getRow(1).fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'FF4F81BD' } 
+            fgColor: { argb: 'FF4F81BD' }
         };
         worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
 

@@ -57,7 +57,7 @@ router.get('/them', async (req, res) => {
             listPhong: danhSachPhong,
             listLop: danhSachLop,
             listGiangVien: danhSachGiangVien,
-            currentUser: req.session.user 
+            currentUser: req.session.user
         });
     } catch (err) {
         console.error("Lỗi trang thêm lịch:", err);
@@ -114,7 +114,7 @@ router.get('/xoa/:id', async (req, res) => {
         if (!req.session.user || req.session.user.role !== 'admin') {
             return res.status(403).send("Bạn không có quyền!");
         }
-        
+
         await XepLich.findByIdAndDelete(req.params.id);
         res.redirect('/xeplichgiangday');
     } catch (err) {

@@ -1,8 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/user");
-const LopHoc = require('../models/lopHoc'); 
-const KhoaHoc = require('../models/khoahoc'); 
+const LopHoc = require('../models/lophoc');
+const KhoaHoc = require('../models/khoahoc');
 const XepLich = require('../models/xeplichgiangday');
 
 // Trang danh sách 
@@ -14,7 +14,7 @@ router.get("/", async (req, res) => {
         if (currentUser && currentUser.role === 'giangvien') {
             const myClasses = await LopHoc.find({ teacher: currentUser.fullname });
             const classNames = myClasses.map(c => c.className);
-            
+
             query.className = { $in: classNames };
         }
 
@@ -34,7 +34,7 @@ router.get("/", async (req, res) => {
 router.get('/api/get-lops/:khId', async (req, res) => {
     try {
         const { khId } = req.params;
-        const lops = await LopHoc.find({ courseId: khId }); 
+        const lops = await LopHoc.find({ courseId: khId });
         res.json(lops);
     } catch (err) {
         res.status(500).json({ error: "Lỗi rồi Vy ơi!" });
@@ -53,7 +53,7 @@ router.get("/them", async (req, res) => {
         res.render("themhocvien", {
             title: "Thêm học viên mới",
             layout: "layouts/admin",
-            allCourses, allClasses, 
+            allCourses, allClasses,
             currentUser
         });
     } catch (err) {
@@ -72,10 +72,10 @@ router.post("/them", async (req, res) => {
                 </script>
             `);
         }
-        
+
         // 1. Lấy dữ liệu từ Form gửi lên
         const { fullname, email, phone, username, password, status, courseName, className, feeStatus, note } = req.body;
-        
+
         // 2. Tìm tên khóa học thật từ cái ID (courseName lúc này là ID)
         const selectedCourse = await KhoaHoc.findById(courseName);
         const finalCourseName = selectedCourse ? selectedCourse.ten : courseName;
@@ -89,12 +89,12 @@ router.post("/them", async (req, res) => {
             password,
             role: "hocvien",
             status: status || "open",
-            courseName: finalCourseName, 
-            className: className,        
-            feeStatus: feeStatus || "Còn nợ", 
+            courseName: finalCourseName,
+            className: className,
+            feeStatus: feeStatus || "Còn nợ",
             note: note || "Học viên thuộc quản lý của hệ thống Khai Trí."
         });
-        
+
         res.redirect("/hocvien");
     } catch (err) {
         console.log("Lỗi khi thêm học viên:", err);
@@ -106,7 +106,7 @@ router.post("/them", async (req, res) => {
 router.get("/sua/:id", async (req, res) => {
     try {
         if (!req.session.user || req.session.user.role !== 'admin') {
-            return res.redirect("/hocvien"); 
+            return res.redirect("/hocvien");
         }
         const currentUser = req.session.user;
         const student = await User.findById(req.params.id);
@@ -117,10 +117,10 @@ router.get("/sua/:id", async (req, res) => {
         const allCourses = await KhoaHoc.find();
         const allClasses = await LopHoc.find();
 
-        res.render("suahocvien", { 
+        res.render("suahocvien", {
             student: student,
-            allCourses: allCourses, 
-            allClasses: allClasses, 
+            allCourses: allCourses,
+            allClasses: allClasses,
             title: "Chỉnh sửa học viên",
             layout: "layouts/admin",
             currentUser
@@ -137,20 +137,20 @@ router.post("/sua", async (req, res) => {
         if (!req.session.user || req.session.user.role !== 'admin') {
             return res.status(403).send("Bạn không có quyền cập nhật thông tin học viên!");
         }
-        
+
         const { id, fullname, email, phone, status, courseName, className, feeStatus, note } = req.body;
 
         const selectedCourse = await KhoaHoc.findById(courseName);
         const finalCourseName = selectedCourse ? selectedCourse.ten : courseName;
 
-        await User.findByIdAndUpdate(id, { 
-            fullname, 
-            email, 
-            phone,           
-            status, 
-            courseName: finalCourseName, 
-            className,       
-            feeStatus, 
+        await User.findByIdAndUpdate(id, {
+            fullname,
+            email,
+            phone,
+            status,
+            courseName: finalCourseName,
+            className,
+            feeStatus,
             note
         });
 
@@ -165,14 +165,14 @@ router.post("/sua", async (req, res) => {
 router.get("/chitiet/:id", async (req, res) => {
     try {
         const currentUser = req.session.user;
-        
+
         const student = await User.findById(req.params.id);
-        
+
         if (!student) {
             return res.status(404).send("Không tìm thấy học viên");
         }
 
-        res.render("thongtinhocvien", { 
+        res.render("thongtinhocvien", {
             student: student,
             title: "Thông tin học viên",
             layout: "layouts/admin",
@@ -191,7 +191,7 @@ router.get("/thanhtoan/:id", async (req, res) => {
         const student = await User.findById(req.params.id);
         if (!student) return res.status(404).send("Không thấy học viên");
 
-        res.render("chitietthanhtoan", { 
+        res.render("chitietthanhtoan", {
             student: student,
             title: "Chi tiết thanh toán",
             layout: "layouts/admin",
@@ -208,7 +208,7 @@ router.post("/xoa", async (req, res) => {
         if (!req.session.user || req.session.user.role !== 'admin') {
             return res.status(403).send("Bạn không có quyền thực hiện thao tác này");
         }
-        
+
         const { id } = req.body;
 
         await User.findByIdAndDelete(id);
@@ -241,13 +241,13 @@ router.get('/trang-chu-ca-nhan', async (req, res) => {
         const thongKe = {
             soKhoaHoc: currentUser.courseName ? 1 : 0,
             tenLop: currentUser.className || "Chưa xếp lớp",
-            hocPhi: currentUser.feeStatus, 
+            hocPhi: currentUser.feeStatus,
             trangThai: currentUser.status === 'active' || currentUser.status === 'open' ? 'Đang học' : 'Tạm dừng'
         };
 
         res.render('trangchu_hocvien', {
             title: 'Trang chủ của tôi',
-            layout: 'layouts/admin', 
+            layout: 'layouts/admin',
             currentUser,
             lichHoc,
             thongKe,
@@ -262,12 +262,12 @@ router.get('/trang-chu-ca-nhan', async (req, res) => {
 // Đường dẫn để hiện trang lịch học cho học viên
 router.get('/lichhoc', async (req, res) => {
     try {
-        const currentUser = req.session.user; 
+        const currentUser = req.session.user;
         if (!currentUser) return res.redirect('/login');
 
         // Tìm lớp của học viên dựa trên className lưu trong session
         const lopHoc = await LopHoc.findOne({ className: currentUser.className });
-        
+
         let dsLichHoc = [];
         if (lopHoc) {
             dsLichHoc = await XepLich.find({ classId: lopHoc._id })
@@ -276,12 +276,12 @@ router.get('/lichhoc', async (req, res) => {
                 .sort({ thuTrongTuan: 1 });
         }
 
-        res.render('lichhoc_hocvien', { 
+        res.render('lichhoc_hocvien', {
             title: 'Lịch học của tôi',
-            lichHoc: dsLichHoc, 
+            lichHoc: dsLichHoc,
             currentUser: currentUser,
-            path: '/hocvien/lichhoc', 
-            layout: 'layouts/admin' 
+            path: '/hocvien/lichhoc',
+            layout: 'layouts/admin'
         });
     } catch (err) {
         console.error("Lỗi GET /lichhoc:", err);
@@ -298,12 +298,12 @@ router.get('/hocphi', async (req, res) => {
         // Lấy thông tin mới nhất của học viên từ DB
         const student = await User.findById(currentUser._id);
 
-        res.render('hocphi_hocvien', { 
+        res.render('hocphi_hocvien', {
             title: 'Học phí của tôi',
-            student: student, 
+            student: student,
             currentUser: currentUser,
             path: '/hocvien/hocphi',
-            layout: 'layouts/admin' 
+            layout: 'layouts/admin'
         });
     } catch (err) {
         console.error("Lỗi trang học phí:", err);

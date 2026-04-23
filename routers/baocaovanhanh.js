@@ -10,11 +10,11 @@ router.get('/', async (req, res) => {
 
         const reports = classes.map(c => {
             const regInClass = registrations.filter(r => r.classId && r.classId.toString() === c._id.toString());
-            
-            const hocPhi = Number(c.hocPhiLop) || 0; 
+
+            const hocPhi = Number(c.hocPhiLop) || 0;
             const thucThu = regInClass.reduce((sum, r) => sum + (Number(r.paidAmount) || 0), 0);
             const duKien = hocPhi * regInClass.length;
-            const noPhi = duKien > thucThu ? (duKien - thucThu) : 0; 
+            const noPhi = duKien > thucThu ? (duKien - thucThu) : 0;
 
             return {
                 classId: c._id,
@@ -24,8 +24,8 @@ router.get('/', async (req, res) => {
                 capacity: Number(c.chiTieuLop) || 30,
                 currentStudents: regInClass.length,
                 totalRevenue: thucThu,
-                totalDebt: noPhi, 
-                status: regInClass.length > 0 ? "active" : "pending" 
+                totalDebt: noPhi,
+                status: regInClass.length > 0 ? "active" : "pending"
             };
         });
 

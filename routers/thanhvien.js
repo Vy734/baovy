@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
-const LopHoc = require('../models/lopHoc'); 
+const LopHoc = require('../models/lophoc');
 
 // Trang danh sách thành viên
 router.get('/', async (req, res) => {
@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
         const getFirstName = (fullname) => {
             if (!fullname) return "";
             const parts = fullname.trim().split(" ");
-            return parts[parts.length - 1].toLowerCase(); 
+            return parts[parts.length - 1].toLowerCase();
         };
 
         users.sort((a, b) => {
@@ -20,7 +20,7 @@ router.get('/', async (req, res) => {
 
             const nameA = getFirstName(a.fullname);
             const nameB = getFirstName(b.fullname);
-            
+
             return nameA.localeCompare(nameB, 'vi', { sensitivity: 'base' });
         });
 
@@ -38,11 +38,11 @@ router.get('/', async (req, res) => {
 // Hiển thị trang Form thêm thành viên mới
 router.get('/them', async (req, res) => {
     try {
-        const listLopHoc = await LopHoc.find(); 
+        const listLopHoc = await LopHoc.find();
 
-        res.render('themthanhvien', { 
+        res.render('themthanhvien', {
             layout: 'layouts/admin',
-            listLopHoc: listLopHoc 
+            listLopHoc: listLopHoc
         });
     } catch (err) {
         console.error("Lỗi khi lấy danh sách lớp:", err);
@@ -57,7 +57,7 @@ router.post('/them', async (req, res) => {
         const existingUser = await User.findOne({ $or: [{ username }, { email }] });
         if (existingUser) {
             console.error("Lỗi: Tên đăng nhập hoặc Email đã tồn tại!");
-            return res.redirect('/thanhvien/them'); 
+            return res.redirect('/thanhvien/them');
         }
 
         let finalSpecialization = "";
@@ -67,7 +67,7 @@ router.post('/them', async (req, res) => {
             const subjects = Array.isArray(spec_subjects) ? spec_subjects : [spec_subjects];
 
             for (let i = 0; i < classes.length; i++) {
-                if (classes[i] && classes[i].trim() !== "") { 
+                if (classes[i] && classes[i].trim() !== "") {
                     specs.push(`${classes[i]}: ${subjects[i] || ''}`);
                 }
             }
@@ -78,7 +78,7 @@ router.post('/them', async (req, res) => {
             fullname,
             email,
             phone,
-            specialization: finalSpecialization, 
+            specialization: finalSpecialization,
             username,
             password,
             role,
@@ -96,14 +96,14 @@ router.post('/them', async (req, res) => {
 router.get('/sua/:id', async (req, res) => {
     try {
         const user = await User.findById(req.params.id);
-        const listLopHoc = await LopHoc.find(); 
+        const listLopHoc = await LopHoc.find();
 
         if (!user) return res.redirect('/thanhvien');
-        
-        res.render('suathanhvien', { 
+
+        res.render('suathanhvien', {
             layout: 'layouts/admin',
             user: user,
-            listLopHoc: listLopHoc 
+            listLopHoc: listLopHoc
         });
     } catch (err) {
         console.error("Lỗi khi tải trang sửa:", err);
@@ -134,8 +134,8 @@ router.post('/sua/:id', async (req, res) => {
         const updateData = {
             fullname,
             email,
-            phone,           
-            specialization: finalSpecialization, 
+            phone,
+            specialization: finalSpecialization,
             role,
             status
         };
@@ -156,7 +156,7 @@ router.post('/sua/:id', async (req, res) => {
 // Xóa thành viên 
 router.post('/xoa', async (req, res) => {
     try {
-        const id = req.body.id; 
+        const id = req.body.id;
         const user = await User.findById(id);
 
         if (user && user.role === "admin") {

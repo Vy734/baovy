@@ -1,13 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const KhoaHoc = require('../models/khoahoc');
-const LopHoc = require('../models/lopHoc'); 
+const LopHoc = require('../models/lophoc');
 
 // Hàm tạo mã
 const generateClassCode = async (offset = 0) => {
-    const count = await LopHoc.countDocuments(); 
-    const nextNumber = (count + 1 + offset).toString().padStart(2, '0'); 
-    return `KT${nextNumber}`; 
+    const count = await LopHoc.countDocuments();
+    const nextNumber = (count + 1 + offset).toString().padStart(2, '0');
+    return `KT${nextNumber}`;
 };
 
 // Trang danh sách 
@@ -30,7 +30,7 @@ router.get('/', async (req, res) => {
 // Form thêm
 router.get('/them', (req, res) => {
     if (!req.session.user || req.session.user.role !== 'admin') {
-        return res.redirect('/khoahoc'); 
+        return res.redirect('/khoahoc');
     }
 
     const currentUser = req.session.user;
@@ -38,7 +38,7 @@ router.get('/them', (req, res) => {
     res.render('themkhoahoc', {
         title: "Thêm khóa học",
         layout: "layouts/admin",
-        currentUser 
+        currentUser
     });
 });
 
@@ -62,12 +62,12 @@ router.post('/them', async (req, res) => {
             for (let i = 0; i < tenLopArr.length; i++) {
                 const newCode = await generateClassCode(i);
                 const newLop = new LopHoc({
-                    classCode: newCode, 
+                    classCode: newCode,
                     className: tenLopArr[i],
                     fee: Number(String(hocPhiArr[i]).replace(/\./g, '')) || 0,
                     maxStudents: parseInt(chiTieuArr[i]) || 30,
                     status: 'Sắp mở',
-                    courseId: savedKH._id 
+                    courseId: savedKH._id
                 });
                 const savedLop = await newLop.save();
                 idCacLopMoi.push(savedLop._id);
@@ -75,7 +75,7 @@ router.post('/them', async (req, res) => {
         }
         savedKH.danhSachLop = idCacLopMoi;
         await savedKH.save();
-        res.redirect('/khoahoc'); 
+        res.redirect('/khoahoc');
     } catch (err) {
         res.status(500).send("Lỗi khi lưu khóa học");
     }

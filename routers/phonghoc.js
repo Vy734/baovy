@@ -6,10 +6,10 @@ const PhongHoc = require('../models/phonghoc');
 router.get('/', async (req, res) => {
     try {
         const rooms = await PhongHoc.find().sort({ roomName: 1 });
-        res.render('phonghoc', { 
+        res.render('phonghoc', {
             rooms: rooms,
-            layout: 'layouts/admin' 
-        }); 
+            layout: 'layouts/admin'
+        });
     } catch (err) {
         res.status(500).send("Lỗi máy chủ");
     }
@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
 router.post('/sua', async (req, res) => {
     try {
         const { id, roomName, roomType, capacity, status, area } = req.body;
-        
+
         await PhongHoc.findByIdAndUpdate(id, {
             roomName,
             roomType,
@@ -27,7 +27,7 @@ router.post('/sua', async (req, res) => {
             status,
             area
         });
-        
+
         res.redirect('/phonghoc');
     } catch (err) {
         console.error(err);
@@ -38,10 +38,10 @@ router.post('/sua', async (req, res) => {
 // Xử lý xóa phòng học
 router.post('/xoa', async (req, res) => {
     try {
-        const { id } = req.body; 
-        
+        const { id } = req.body;
+
         await PhongHoc.findByIdAndDelete(id);
-        
+
         res.redirect('/phonghoc');
     } catch (err) {
         console.error(err);
@@ -51,8 +51,8 @@ router.post('/xoa', async (req, res) => {
 
 // Hiển thị trang Form thêm phòng học mới
 router.get('/them', async (req, res) => {
-    res.render('themphonghoc', { 
-        layout: 'layouts/admin' 
+    res.render('themphonghoc', {
+        layout: 'layouts/admin'
     });
 });
 
