@@ -1,24 +1,24 @@
 const express = require('express');
-const mongoose = require('mongoose'); 
+const mongoose = require('mongoose');
 const session = require('express-session');
 const expressLayouts = require('express-ejs-layouts');
 const path = require('path');
 const app = express();
 
 app.use(session({
-    secret: 'khaitri_secret_key', 
+    secret: 'khaitri_secret_key',
     resave: false,
     saveUninitialized: true,
-    cookie: { secure: false } 
+    cookie: { secure: false }
 }));
 
 app.use((req, res, next) => {
     res.locals.title = "Khai Trí";
-    res.locals.currentUser = req.session.user || null; 
+    res.locals.currentUser = req.session.user || null;
     next();
 });
 
-const User = require('./models/User');
+const User = require('./models/user');
 
 const uri = 'mongodb+srv://baovy5345_db_user:user1234567@cluster0.umke25y.mongodb.net/QLTrungTamKhaiTri?retryWrites=true&w=majority';
 
@@ -51,12 +51,12 @@ app.get('/profile', (req, res) => {
     if (!req.session.user) {
         return res.redirect('/login');
     }
-    
-    res.render('profile', { 
+
+    res.render('profile', {
         title: 'Hồ sơ cá nhân - Khai Trí',
-        user: req.session.user, 
-        currentUser: req.session.user, 
-        layout: 'layouts/admin' 
+        user: req.session.user,
+        currentUser: req.session.user,
+        layout: 'layouts/admin'
     });
 });
 
@@ -79,19 +79,19 @@ app.post('/login', async (req, res) => {
 
         if (user) {
             req.session.user = user;
-            
+
             return req.session.save(() => {
                 if (user.role === 'admin') {
-                    return res.redirect('/thanhvien'); 
-                } 
-                else if (user.role === 'giangvien') { 
-                    return res.redirect('/xeplichgiangday'); 
+                    return res.redirect('/thanhvien');
+                }
+                else if (user.role === 'giangvien') {
+                    return res.redirect('/xeplichgiangday');
                 }
                 else if (user.role === 'nhanvien') {
-                    return res.redirect('/thanhvien'); 
+                    return res.redirect('/thanhvien');
                 }
                 else if (user.role === 'hocvien') {
-                    return res.redirect('/hocvien/trang-chu-ca-nhan'); 
+                    return res.redirect('/hocvien/trang-chu-ca-nhan');
                 }
                 else {
                     return res.redirect('/');
@@ -99,7 +99,7 @@ app.post('/login', async (req, res) => {
             });
         }
 
-        return res.render('login', { 
+        return res.render('login', {
             title: 'Đăng nhập - Khai Trí',
             error: 'Tài khoản hoặc mật khẩu không đúng!'
         });
@@ -116,7 +116,7 @@ app.get('/quen-mat-khau', (req, res) => {
 // Xử lý kiểm tra và cập nhật mật khẩu mới 
 app.post('/quen-mat-khau', async (req, res) => {
     const { username, email, phone, newPassword, confirmPassword } = req.body;
-    
+
     try {
         // 1. Kiểm tra mật khẩu nhập lại
         if (newPassword !== confirmPassword) {
@@ -137,9 +137,9 @@ app.post('/quen-mat-khau', async (req, res) => {
             }
         } else {
             if (user.email !== email || user.phone !== phone) {
-                return res.render('quenmatkhau', { 
-                    title: 'Lấy lại mật khẩu', 
-                    error: 'Thông tin xác minh nhân sự (Email/SĐT) không chính xác!' 
+                return res.render('quenmatkhau', {
+                    title: 'Lấy lại mật khẩu',
+                    error: 'Thông tin xác minh nhân sự (Email/SĐT) không chính xác!'
                 });
             }
         }
@@ -148,9 +148,9 @@ app.post('/quen-mat-khau', async (req, res) => {
         user.password = newPassword;
         await user.save();
 
-        res.render('login', { 
-            title: 'Đăng nhập', 
-            error: '<span class="text-success">Đổi mật khẩu thành công! Bạn có thể đăng nhập ngay.</span>' 
+        res.render('login', {
+            title: 'Đăng nhập',
+            error: '<span class="text-success">Đổi mật khẩu thành công! Bạn có thể đăng nhập ngay.</span>'
         });
 
     } catch (err) {
@@ -191,7 +191,7 @@ app.post('/doi-mat-khau', async (req, res) => {
 
 // Trang thành viên 
 app.get('/thanhvien', (req, res) => {
-    res.render('admin', { 
+    res.render('admin', {
         title: 'Trang thành viên - Khai Trí',
         layout: 'layouts/admin'
     });
@@ -199,10 +199,10 @@ app.get('/thanhvien', (req, res) => {
 
 app.get('/dangxuat', (req, res) => {
     if (req.session) {
-        req.session.destroy(); 
+        req.session.destroy();
     }
-    
-    res.redirect('/'); 
+
+    res.redirect('/');
 });
 
 /*
