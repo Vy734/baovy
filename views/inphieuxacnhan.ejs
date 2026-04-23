@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Phiếu Xác Nhận Ghi Danh - <%= reg.studentId.fullname %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; background: #fff; color: #000; }
+        .print-container { width: 210mm; min-height: 148mm; margin: auto; padding: 30px; border: 1px solid #eee; }
+        .header-info h5 { margin-bottom: 2px; text-transform: uppercase; font-weight: bold; }
+        .line-detail { border-bottom: 1px dotted #ccc; margin-bottom: 15px; display: flex; justify-content: space-between; }
+        .label-title { font-weight: bold; min-width: 180px; }
+        .status-highlight { border: 2px solid #000; padding: 10px; margin: 20px 0; background-color: #f8f9fa; }
+        
+        /* Cấu hình khi in thực tế */
+        @media print {
+            .no-print { display: none !important; }
+            .print-container { border: none; margin: 0; padding: 0; width: 100%; }
+            body { margin: 0; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="no-print text-center py-3">
+        <button onclick="window.print()" class="btn btn-primary shadow-sm">In Phiếu</button>
+        <button onclick="window.close()" class="btn btn-light shadow-sm">Đóng tab</button>
+    </div>
+
+    <div class="print-container">
+        <div class="d-flex justify-content-between header-info">
+            <div>
+                <h5>Hệ Thống Giáo Dục Khai Trí</h5>
+                <p class="small mb-0">Địa chỉ: Tri Tôn, An Giang</p>
+                <p class="small">Hotline: 0123.456.789</p>
+            </div>
+            <div class="text-end">
+                <p class="mb-0">Mã phiếu: <strong>#<%= reg._id.toString().slice(-6).toUpperCase() %></strong></p>
+                <p class="small">Ngày in: <%= new Date().toLocaleDateString('vi-VN') %></p>
+            </div>
+        </div>
+
+        <div class="text-center my-4">
+            <h2 class="fw-bold">PHIẾU XÁC NHẬN GHI DANH</h2>
+            <p class="fst-italic">(Dùng làm căn cứ xác nhận học viên và thu học phí)</p>
+        </div>
+
+        <div class="section-info">
+            <div class="line-detail">
+                <span class="label-title">Học viên đăng ký:</span>
+                <span><%= reg.studentId.fullname %></span>
+            </div>
+            <div class="line-detail">
+                <span class="label-title">Số điện thoại:</span>
+                <span><%= reg.studentId.phone %></span>
+            </div>
+            <div class="line-detail">
+                <span class="label-title">Lớp học tiếp nhận:</span>
+                <span class="fw-bold"><%= reg.classId.className %></span>
+            </div>
+            <div class="line-detail">
+                <span class="label-title">Khóa học:</span>
+                <span><%= reg.classId.courseId ? reg.classId.courseId.ten : 'Đang cập nhật' %></span>
+            </div>
+            <div class="line-detail">
+                <span class="label-title">Ngày ghi danh:</span>
+                <span><%= new Date(reg.registrationDate).toLocaleDateString('vi-VN') %></span>
+            </div>
+        </div>
+
+        <div class="status-highlight">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="label-title">SỐ TIỀN ĐÃ ĐÓNG:</span>
+                <span class="fs-4 fw-bold text-primary"><%= reg.paidAmount ? reg.paidAmount.toLocaleString() : '0' %> VNĐ</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span class="label-title">TÌNH TRẠNG:</span>
+                <span class="fw-bold"><%= reg.tuitionStatus %></span>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-6 text-center">
+                <p class="fw-bold mb-5">HỌC VIÊN</p>
+                <p class="small text-muted">(Ký và ghi rõ họ tên)</p>
+            </div>
+            <div class="col-6 text-center">
+                <p class="small mb-0">An Giang, ngày .... tháng .... năm 20...</p>
+                <p class="fw-bold mb-5">TM. HỆ THỐNG KHAI TRÍ</p>
+                <p class="mt-4">_________________________</p>
+            </div>
+        </div>
+
+        <div class="mt-5 text-center text-muted small">
+            <p>Lưu ý: Học viên vui lòng mang theo phiếu này khi đến lớp vào ngày khai giảng.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/khoahoc" class="btn btn-light rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center" 
+       style="width: 40px; height: 40px;">
+        <i class="bi bi-arrow-left fs-5 text-secondary"></i>
+    </a>
+    <div>
+        <h3 class="fw-bold text-primary mb-1">
+            <i class="bi bi-info-circle-fill me-2"></i>Chi tiết khóa học: <%= khoahoc.ten %>
+        </h3>
+        <span class="badge rounded-pill bg-light text-dark border px-3">
+            Trạng thái: <%= khoahoc.trangthai %>
+        </span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="mb-0 fw-bold text-secondary">Danh sách các lớp đang đào tạo</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4" style="width: 80px;">#</th>
+                        <th>Tên lớp học cụ thể</th>
+                        <th class="text-center">Học phí (VNĐ)</th>
+                        <th class="text-center">Số lượng tối đa</th>
+                        <th class="text-center">Hình thức</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center pe-4">Thao tác</th> 
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (khoahoc.danhSachLop && khoahoc.danhSachLop.length > 0) { %>
+                        <% khoahoc.danhSachLop.forEach((lop, index) => { %>
+                            <tr class="<%= lop.trangThaiLop === 'Ẩn' ? 'opacity-50' : '' %>">
+                                <td class="ps-4 text-muted"><%= index + 1 %></td>
+                                <td class="fw-bold">
+                                    <a href="/lophoc/chitiet/<%= lop._id %>" 
+                                    style="color: black; text-decoration: none; transition: all 0.3s ease;"
+                                    onmouseover="this.style.color='#6c757d'; this.style.textDecoration='underline';" 
+                                    onmouseout="this.style.color='black'; this.style.textDecoration='none';">
+                                        <%= lop.className %>
+                                    </a>
+                                </td>
+                                <td class="text-center fw-bold text-danger">
+                                    <%= lop.fee ? lop.fee.toLocaleString('vi-VN') : '0' %> ₫
+                                </td>
+                                <td class="text-center">
+                                    <% if (lop.maxStudents) { %>
+                                        <span class="badge bg-info-subtle text-info px-3 border border-info-subtle"><%= lop.maxStudents %> học viên</span>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary-subtle text-secondary px-3 border border-secondary-subtle">∞ Không giới hạn</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-center">
+                                    <% 
+                                        let hinhThucClass = lop.hinhThucLop === 'Online' ? 'bg-primary' : 'bg-success';
+                                    %>
+                                    <span class="badge rounded-pill <%= hinhThucClass %> px-3">
+                                        <%= lop.hinhThucLop %>
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <% if (lop.trangThaiLop === 'Ẩn') { %>
+                                        <span class="text-secondary small fw-bold"><i class="bi bi-eye-slash-fill me-1"></i> Đang ẩn</span>
+                                    <% } else { %>
+                                        <span class="text-success small fw-bold"><i class="bi bi-check-circle-fill me-1"></i> Đang hiện</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <form action="/khoahoc/doi-trang-thai-lop/<%= khoahoc._id %>/<%= index %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm <%= lop.trangThaiLop === 'Ẩn' ? 'btn-success' : 'btn-outline-secondary' %> rounded-pill px-3">
+                                            <i class="bi <%= lop.trangThaiLop === 'Ẩn' ? 'bi-eye-fill' : 'bi-eye-slash-fill' %> me-1"></i>
+                                            <%= lop.trangThaiLop === 'Ẩn' ? 'Hiện lớp' : 'Ẩn lớp' %>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-exclamation-circle d-block fs-1 mb-2"></i>
+                                Khóa học này hiện chưa có lớp học nào được đăng ký.
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

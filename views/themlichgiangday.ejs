@@ -1,0 +1,90 @@
+<div class="container mt-4">
+    <div class="mb-3">
+        <a href="/xeplichgiangday" class="text-muted text-decoration-none small d-inline-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách lịch giảng dạy
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 p-4">
+        <h3 class="text-primary fw-bold mb-4">
+            <i class="bi bi-plus-circle-fill me-2"></i>Thêm Lịch Giảng Dạy
+        </h3>
+        
+        <form action="/xeplichgiangday/them" method="POST">
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Chọn Lớp học</label>
+                    <select name="classId" class="form-select" required>
+                        <option value="">-- Chọn lớp học --</option>
+                        <% if (typeof listLop !== 'undefined') { %>
+                            <% listLop.forEach(lop => { %>
+                                <option value="<%= lop._id %>"><%= lop.className %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="col-md-12 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Giảng viên phụ trách</label>
+                    <select name="giangVien" class="form-select" required> <option value="">-- Chọn giảng viên --</option>
+                        <% if (typeof listGiangVien !== 'undefined') { %>
+                            <% listGiangVien.forEach(gv => { %>
+                                <option value="<%= gv._id %>"><%= gv.fullname %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Ngày trong tuần</label>
+                    <select name="thuTrongTuan" class="form-select">
+                        <option>Thứ 2</option><option>Thứ 3</option><option>Thứ 4</option>
+                        <option>Thứ 5</option><option>Thứ 6</option><option>Thứ 7</option>
+                        <option>Chủ Nhật</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Ca học</label>
+                    <select name="caHoc" class="form-select">
+                        <option>Sáng (07:30 - 11:00)</option>
+                        <option>Chiều (13:30 - 17:00)</option>
+                        <option>Tối (18:00 - 20:30)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-12 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Phòng học</label>
+                    <select name="phongHocId" class="form-select" required>
+                        <option value="">-- Chọn phòng học --</option>
+                        <% if (typeof listPhong !== 'undefined' && listPhong.length > 0) { %>
+                            <% listPhong.forEach(phong => { %>
+                                <option value="<%= phong._id %>">
+                                    <%= phong.roomName %>
+                                </option> <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Ngày bắt đầu áp dụng</label>
+                    <input type="date" name="ngayBatDau" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Ngày kết thúc áp dụng</label>
+                    <input type="date" name="ngayKetThuc" class="form-control" required>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted opacity-25">
+
+            <div class="col-12 mt-4 d-flex justify-content-center align-items-center gap-3">
+                <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm">
+                    Lưu lịch giảng dạy
+                </button>
+                <a href="/xeplichgiangday" class="btn btn-light px-5 py-2 rounded-pill fw-bold text-muted">
+                    Hủy bỏ
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

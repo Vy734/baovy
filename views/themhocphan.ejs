@@ -1,0 +1,114 @@
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <a href="/lophoc/chitiet/<%= classInfo._id %>" class="text-decoration-none text-muted small">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại chi tiết lớp
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="fw-bold text-primary mb-4">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Thêm học phần mới
+                    </h3>
+
+                    <form id="formThemHocPhan" action="/lophoc/them-hoc-phan" method="POST">
+                        <input type="hidden" name="classId" value="<%= classInfo._id %>">
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Mã học phần</label>
+                                <input type="text" id="subjectCode" name="subjectCode" class="form-control" placeholder="Ví dụ: MH01...">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Tên học phần</label>
+                                <input type="text" id="subjectName" name="subjectName" class="form-control rounded-3 py-2" placeholder="Ví dụ: Tin học văn phòng" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Giảng viên phụ trách</label>
+                                <select name="teacherName" class="form-select rounded-3 py-2 shadow-sm text-dark" style="background-color: #fff !important;" required>
+                                    <option value="" selected disabled>-- Chọn giảng viên từ danh sách --</option>
+                                    <% teachers.forEach(teacher => { %>
+                                        <option value="<%= teacher.fullname %>">
+                                            <%= teacher.fullname %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                                <div class="form-text mt-1 text-primary">
+                                    <i class="bi bi-info-circle me-1"></i> Chọn giảng viên phụ trách học phần từ danh sách giảng viên của hệ thống.
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 bg-light border-start border-primary border-4">
+                                    <div class="small fw-bold text-dark mb-1">
+                                        <i class="bi bi-info-circle-fill me-1 text-primary"></i> Thông tin lớp hiện tại:
+                                    </div>
+                                    <div class="small text-muted">
+                                        Học phần này sẽ được thêm vào lớp <b><%= classInfo.className %></b>. Vui lòng kiểm tra kỹ trước khi xác nhận.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Số tiết học</label>
+                                <input type="number" name="lessons" class="form-control rounded-3 py-2" value="15">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Trạng thái học tập</label>
+                                <select name="status" class="form-select rounded-3 py-2">
+                                    <option value="Chưa bắt đầu" selected>Chưa bắt đầu</option>
+                                    <option value="Đang học">Đang diễn ra</option>
+                                    <option value="Kết thúc">Kết thúc</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-5 d-flex justify-content-center align-items-center">
+                                <button type="button" id="btnSubmitHocPhan" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm">
+                                    Lưu học phần
+                                </button>
+                                <a href="/lophoc/chitiet/<%= classInfo._id %>" class="btn btn-light px-4 py-2 rounded-pill ms-2">Hủy bỏ</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById('btnSubmitHocPhan').addEventListener('click', function() {
+        const tenMon = document.getElementById('subjectName').value;
+
+        if (!tenMon) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Thiếu thông tin',
+                text: 'Vy ơi, ít nhất bạn phải nhập Tên học phần nhé!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Xác nhận thêm học phần?',
+            html: `Bạn sắp thêm môn <b>${tenMon}</b> vào danh sách giảng dạy. <br>Tiếp tục chứ?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#0d6efd',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý',
+            cancelButtonText: 'Hủy',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('formThemHocPhan').submit();
+            }
+        });
+    });
+</script>

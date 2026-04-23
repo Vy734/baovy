@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : "Khai Trí" %></title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        body { 
+            background: #f4f6fb; 
+             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            background: #1e73be;
+            color: white;
+            font-size: 15px;
+            letter-spacing: 0.8px;
+        }
+
+        /* MENU */
+        .main-navbar .nav-link {
+            font-family: "Calibri Light", Calibri, sans-serif;
+            font-size: 16px; 
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: #1e73be !important;
+            padding: 18px 22px !important;
+            line-height: 1;
+        }
+
+        .main-navbar .nav-link:hover {
+            color: #f39c12 !important;
+        }
+
+        .main-navbar .nav-link.active {
+            color: #f39c12 !important;
+        }
+
+        .navbar-brand img {
+            height: 55px;
+        }
+
+        /* Dropdown */
+        .main-navbar .dropdown-menu {
+            background-color: #1e73be;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            margin-top: 0;
+        }
+
+        .main-navbar .dropdown-item {
+            color: white !important;
+            font-weight: 500;
+            padding: 12px 18px;
+        }
+
+        .main-navbar .dropdown-item:hover {
+            background-color: #155a99;
+            color: white !important;
+        }
+
+        /* FOOTER */
+        .main-footer {
+            background: #d9d9d9;
+            padding: 18px 0;
+            text-align: center;
+            font-size: 15px;
+            color: #111;
+        }
+
+        .nav-item.dropdown:hover .dropdown-menu {
+            display: block !important;
+            margin-top: 0;
+        }
+
+        .nav-link.dropdown-toggle {
+            pointer-events: auto !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <div class="container py-3">
+        <div class="text-uppercase" style="font-size:18px; font-weight:500; font-family:'Calibri Light', Calibri, sans-serif;">
+            HỆ THỐNG GIÁO DỤC VÀ ĐÀO TẠO KHAI TRÍ
+        </div>
+    </div>
+</div>
+
+<!-- MENU BAR -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm main-navbar">
+    <div class="container" style="padding-left:80px; padding-right:80px;">
+
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="/images/logo.png" alt="Khai Trí">
+        </a>
+
+        <!-- Toggle Mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menu -->
+        <div class="collapse navbar-collapse" id="mainMenu">
+        <ul class="navbar-nav ms-auto text-uppercase align-items-lg-center">
+
+            <li class="nav-item">
+                <a class="nav-link active" href="/">Trang chủ</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" 
+                    href="https://khaitri.edu.vn/category/dao-tao-dai-han/trung-cap-cao-dang/"
+                    target="_blank">
+                        Tuyển sinh
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" 
+                    href="https://khaitri.edu.vn/category/tin-tuc-dao-tao/"
+                    target="_blank">
+                        Tin tức đào tạo
+                </a>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" 
+                href="https://khaitri.edu.vn/category/tai-nguyen/" 
+                id="navbarDropdown" 
+                role="button">
+                    Tài nguyên - Việc làm
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="https://khaitri.edu.vn/category/tai-nguyen/mo-ta-cac-khoa-hoc/" target="_blank">Mô tả khóa học</a></li>
+                    <li><a class="dropdown-item" href="https://khaitri.edu.vn/category/tai-nguyen/huong-dan/" target="_blank">Hướng dẫn</a></li>
+                    <li><a class="dropdown-item" href="https://khaitri.edu.vn/ke-toan-thue/" target="_blank">Kế toán - Thuế</a></li>
+                    <li><a class="dropdown-item" href="https://khaitri.edu.vn/tien-do-lop-hoc/" target="_blank">Sổ theo dõi lớp học</a></li>
+                    <li><a class="dropdown-item" href="https://khaitri.edu.vn/category/tai-nguyen/tuyen-dung/" target="_blank">Tuyển dụng</a></li>
+                </ul>
+            </li>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                    href="https://duhockhaitri.edu.vn/" 
+                    target="_blank">
+                        Du học - XKLD
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <a class="nav-link fw-semibold text-danger" href="/dangxuat">
+                        <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                    </a>
+                <% } else { %>
+                    <a class="nav-link fw-semibold text-primary" href="/login">
+                        <i class="bi bi-person-fill me-1"></i> Đăng nhập
+                    </a>
+                <% } %>
+            </li>
+
+        </ul>
+        </div>
+
+    </div>
+</nav>
+
+<!-- BODY -->
+<div class="container mt-3 mb-4 flex-grow-1">
+    <%- body %>
+</div>
+
+<!-- FOOTER -->
+<footer class="main-footer">
+    © Copyright <%= new Date().getFullYear() %>. Hệ thống Giáo dục và Đào tạo Khai Trí.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>  

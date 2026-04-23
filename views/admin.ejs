@@ -1,0 +1,190 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-primary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-people-fill fs-1"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0 text-primary">Nhân sự</h2>
+                    <p class="text-muted mb-0">Quản lý tài khoản và phân quyền hệ thống</p>
+                </div>
+            </div>
+        </div>
+        <a href="/thanhvien/them" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill">
+            <i class="bi bi-person-plus-fill me-2"></i>Thêm thành viên
+        </a>
+    </div>
+</div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive" style="overflow: visible;">
+                <table class="table table-hover align-middle mb-0" style="table-layout: fixed; width: 100%;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" style="width: 60px;">#</th>
+                            <th style="width: 30%;">Họ và tên</th> 
+                            <th style="width: 25%;">Liên hệ</th>
+                            <th class="text-center" style="width: 15%;">Tên đăng nhập</th>
+                            <th class="text-center" style="width: 15%;">Quyền hạn</th>
+                            <th class="text-center" style="width: 15%;">Trạng thái</th>
+                            <th class="text-center pe-4" style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (users && users.length > 0) { %>
+                            <% users.forEach((u, index) => { %>
+                            <tr>
+                                <td class="ps-4 text-muted fw-bold"><%= index + 1 %></td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" title="<%= u.fullname %>"><%= u.fullname %></div>
+                                    <small class="text-muted" style="font-size: 11px;">ID: <%= u._id.toString().slice(-6).toUpperCase() %></small>
+                                </td>
+                                <td>
+                                    <div class="text-secondary small">
+                                        <i class="bi bi-envelope-at me-2"></i><%= u.email %>
+                                    </div>
+                                    <div class="text-secondary small">
+                                        <i class="bi bi-telephone me-2"></i>
+                                        <%= u.phone ? u.phone : 'Chưa cập nhật' %>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-primary border px-3 py-2 rounded-3">
+                                        @<%= u.username %>
+                                    </span>
+                                </td> <td class="text-center">
+                                    <% if (u.role === "admin") { %>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                            <i class="bi bi-shield-lock-fill me-1"></i> Quản trị viên
+                                        </span>
+                                    <% } else if (u.role === "giangvien") { %> <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 rounded-pill">
+                                            <i class="bi bi-person-badge-fill me-1"></i> Giảng viên
+                                        </span>
+                                    <% } %>
+                                </td>
+                                <td class="text-center">
+                                    <% if (u.status === "open") { %>
+                                        <span class="badge bg-success rounded-pill px-3">Đang mở</span>
+                                    <% } else { %>
+                                        <span class="badge bg-danger rounded-pill px-3">Đã khóa</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-center pe-4" style="overflow: visible;">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-dark p-0 shadow-none" type="button" 
+                                            data-bs-toggle="dropdown" 
+                                            data-bs-boundary="viewport">
+                                        <i class="bi bi-three-dots-vertical fs-5"></i>
+                                    </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="z-index: 1060;">
+                                            <% if (u.role === "giangvien") { %> <li>
+                                                    <a class="dropdown-item py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#specModal-<%= u._id %>">
+                                                        <i class="bi bi-journal-text me-2 text-info"></i> Xem chuyên môn
+                                                    </a>
+                                                </li>
+                                            <% } %>
+
+                                            <li>
+                                                <a class="dropdown-item py-2" href="/thanhvien/sua/<%= u._id %>">
+                                                    <i class="bi bi-pencil me-2 text-warning"></i> Chỉnh sửa
+                                                </a>
+                                            </li>
+                                            
+                                            <% if (u.role !== "admin") { %>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item text-danger py-2 btn-delete-member" 
+                                                       href="javascript:void(0)" 
+                                                       data-id="<%= u._id %>" 
+                                                       data-name="<%= u.fullname %>">
+                                                        <i class="bi bi-trash3 me-2"></i> Xóa tài khoản
+                                                    </a>
+                                                </li>
+                                            <% } %>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">Chưa có thành viên nào.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% users.forEach((u) => { if (u.role === 'giangvien') { %> <div class="modal fade" id="specModal-<%= u._id %>" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-journal-text me-2"></i>Chuyên môn giảng dạy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="small text-muted text-uppercase fw-bold">Giảng viên:</label>
+                    <div class="fw-bold fs-5 text-dark"><%= u.fullname %></div>
+                </div>
+                <hr class="text-muted opacity-25">
+                <div class="spec-content">
+                    <label class="small text-muted text-uppercase fw-bold mb-3 d-block">Danh sách lớp & học phần giảng dạy:</label>
+                    <% if (u.specialization) { %>
+                        <% u.specialization.split(' | ').forEach(s => { %>
+                            <div class="p-3 mb-2 bg-light rounded-3 border-start border-4 border-primary shadow-sm small fw-bold text-dark">
+                                <i class="bi bi-bookmark-star me-2 text-primary"></i><%= s %>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="text-center py-4">
+                            <i class="bi bi-info-circle fs-2 text-muted mb-2"></i>
+                            <p class="text-muted italic small mb-0">Chưa cập nhật thông tin chuyên môn.</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+<% } }) %>
+
+<form id="deleteMemberForm" action="/thanhvien/xoa" method="POST" style="display: none;">
+    <input type="hidden" name="id" id="deleteMemberId">
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Xử lý Xóa thành viên
+    document.querySelectorAll('.btn-delete-member').forEach(button => {
+        button.addEventListener('click', function() {
+            const memberId = this.getAttribute('data-id');
+            const memberName = this.getAttribute('data-name');
+
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa thành viên "${memberName}" không?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('deleteMemberForm');
+                    document.getElementById('deleteMemberId').value = memberId;
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>

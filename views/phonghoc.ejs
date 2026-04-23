@@ -1,0 +1,199 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-primary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-door-open-fill fs-1"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0 text-primary">Phòng học</h2>
+                    <p class="text-muted mb-0">Quản lý hạ tầng phòng học và hiệu suất sử dụng phòng</p>
+                </div>
+            </div>
+        </div>
+        <a href="/phonghoc/them" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill">
+            <i class="bi bi-plus-circle-fill me-2"></i>Thêm phòng học mới
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        <% if (typeof rooms === 'undefined' || rooms.length === 0) { %>
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-houses display-1 text-light"></i>
+                <h5 class="mt-3">Chưa có phòng học nào được tạo</h5>
+            </div>
+        <% } else { %>
+            <div class="table-responsive" style="overflow: visible;">
+                <table class="table table-hover align-middle mb-0" style="table-layout: fixed; width: 100%;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" style="width: 60px;">#</th>
+                            <th style="width: 25%;">Tên / Số phòng</th>
+                            <th style="width: 20%;">Loại phòng</th> 
+                            <th class="text-center" style="width: 15%;">Sức chứa</th>
+                            <th class="text-center" style="width: 15%;">Trạng thái</th>
+                            <th class="text-center" style="width: 15%;">Khu vực</th>
+                            <th class="text-center pe-4" style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% rooms.forEach((room, index) => { %>
+                            <tr>
+                                <td class="ps-4 text-muted"><%= index + 1 %></td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" title="<%= room.roomName %>"><%= room.roomName %></div>
+                                    <small class="text-muted text-uppercase" style="font-size: 10px;">ID: <%= room._id.toString().slice(-6) %></small>
+                                </td>
+                                <td>
+                                    <div class="small fw-semibold text-primary">
+                                        <i class="bi bi-laptop me-1"></i><%= room.roomType %>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="small fw-bold"><%= room.capacity %> máy/chỗ</div>
+                                </td>
+                                <td class="text-center">
+                                    <% 
+                                        let statusClass = "bg-success"; 
+                                        if(room.status === "Bảo trì") statusClass = "bg-danger";
+                                        if(room.status === "Đang sử dụng") statusClass = "bg-warning text-dark";
+                                    %>
+                                    <span class="badge <%= statusClass %> rounded-pill px-3">
+                                        <%= room.status || 'Sẵn sàng' %>
+                                    </span>
+                                </td>
+                                <td class="text-center text-muted" style="font-size: 0.85rem;">
+                                    <%= room.area || 'Khu A' %>
+                                </td>
+                                <td class="text-center pe-4" style="overflow: visible;">
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-dark p-0 shadow-none" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed">
+                                            <i class="bi bi-three-dots-vertical fs-5"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="z-index: 1060;">
+                                            <li><a class="dropdown-item btn-edit-phonghoc py-2" 
+                                                   href="javascript:void(0)"
+                                                   data-bs-toggle="modal" 
+                                                   data-bs-target="#editRoomModal"
+                                                   data-id="<%= room._id %>"
+                                                   data-name="<%= room.roomName %>"
+                                                   data-type="<%= room.roomType %>"
+                                                   data-cap="<%= room.capacity %>"
+                                                   data-area="<%= room.area %>"
+                                                   data-status="<%= room.status %>">
+                                                <i class="bi bi-pencil me-2 text-warning"></i> Chỉnh sửa
+                                            </a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger btn-delete-phonghoc py-2" 
+                                                   href="javascript:void(0)" 
+                                                   data-id="<%= room._id %>"
+                                                   data-name="<%= room.roomName %>">
+                                                    <i class="bi bi-trash3 me-2"></i> Xóa phòng
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<div class="modal fade" id="editRoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary">Chỉnh sửa phòng học</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/phonghoc/sua" method="POST">
+                <div class="modal-body p-4">
+                    <input type="hidden" name="id" id="edit_room_id">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Tên phòng học</label>
+                        <input type="text" name="roomName" id="edit_room_name" class="form-control rounded-3" required>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Loại phòng</label>
+                            <select name="roomType" id="edit_room_type" class="form-select rounded-3">
+                                <option value="Thực hành">Thực hành</option>
+                                <option value="Lý thuyết">Lý thuyết</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Sức chứa</label>
+                            <input type="number" name="capacity" id="edit_room_cap" class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Trạng thái</label>
+                            <select name="status" id="edit_room_status" class="form-select rounded-3">
+                                <option value="Sẵn sàng">Sẵn sàng</option>
+                                <option value="Bảo trì">Bảo trì</option>
+                                <option value="Đang sử dụng">Đang sử dụng</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Khu vực</label>
+                            <input type="text" name="area" id="edit_room_area" class="form-control rounded-3">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form id="deleteRoomForm" action="/phonghoc/xoa" method="POST" style="display: none;">
+    <input type="hidden" name="id" id="deleteRoomId">
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // JS đổ dữ liệu vào Modal Sửa
+    document.querySelectorAll('.btn-edit-phonghoc').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('edit_room_id').value = this.dataset.id;
+            document.getElementById('edit_room_name').value = this.dataset.name;
+            document.getElementById('edit_room_type').value = this.dataset.type;
+            document.getElementById('edit_room_cap').value = this.dataset.cap;
+            document.getElementById('edit_room_area').value = this.dataset.area;
+            document.getElementById('edit_room_status').value = this.dataset.status;
+        });
+    });
+
+    // JS Xử lý Xóa bằng SweetAlert2
+    document.querySelectorAll('.btn-delete-phonghoc').forEach(button => {
+        button.addEventListener('click', function() {
+            const roomId = this.getAttribute('data-id');
+            const roomName = this.getAttribute('data-name');
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa phòng học "${roomName}"?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('deleteRoomForm');
+                    document.getElementById('deleteRoomId').value = roomId;
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>

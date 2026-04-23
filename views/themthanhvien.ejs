@@ -1,0 +1,182 @@
+<div class="container-fluid py-4">
+    <a href="/thanhvien" class="text-decoration-none text-muted small mb-3 d-inline-block">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách thành viên
+    </a>
+
+    <div class="row justify-content-center" style="min-height: 80vh;">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="card-body">
+                    <h3 class="fw-bold text-primary mb-4">
+                        <i class="bi bi-person-plus-fill me-2"></i>Thêm thành viên mới
+                    </h3>
+
+                    <form action="/thanhvien/them" method="POST">
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Họ và tên</label>
+                                <input type="text" name="fullname" class="form-control form-control-lg rounded-3 fs-6" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Email</label>
+                                <input type="email" name="email" class="form-control form-control-lg rounded-3 fs-6" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Số điện thoại</label>
+                                <input type="text" name="phone" class="form-control form-control-lg rounded-3 fs-6">
+                            </div>
+
+                            <div id="teacherFields" class="col-12 bg-light p-4 rounded-4 border border-primary-subtle border-dashed">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <label class="form-label fw-bold small text-uppercase text-primary mb-0">
+                                        <i class="bi bi-book me-2"></i>Chuyên môn giảng dạy (Dành cho Giảng viên)
+                                    </label>
+                                    <button type="button" id="btnAddSpec" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        <i class="bi bi-plus-circle me-1"></i> Thêm lớp dạy
+                                    </button>
+                                </div>
+                                
+                                <div id="specContainer">
+                                    <div class="row g-2 mb-3 spec-row">
+                                        <div class="col-md-4">
+                                            <select name="spec_class[]" class="form-select rounded-3 select-lop">
+                                                <option value="">-- Chọn lớp --</option>
+                                                <% if (typeof listLopHoc !== 'undefined') { %>
+                                                    <% listLopHoc.forEach(lop => { %>
+                                                        <option value="<%= lop.className %>" data-subjects='<%= JSON.stringify(lop.subjects) %>'>
+                                                            <%= lop.className %>
+                                                        </option>
+                                                    <% }) %>
+                                                <% } %>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" name="spec_subjects[]" class="form-control rounded-3 input-mon" placeholder="Học phần giảng dạy" readonly>
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-center">
+                                            <button type="button" class="btn btn-outline-danger border-0 btn-remove-spec" style="display:none;">
+                                                <i class="bi bi-x-circle-fill fs-5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i> Chọn lớp học, học phần sẽ tự động hiển thị dựa trên dữ liệu trang Lớp học.</small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Tên đăng nhập</label>
+                                <input type="text" name="username" class="form-control form-control-lg rounded-3 fs-6" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Mật khẩu</label>
+                                <input type="password" name="password" class="form-control form-control-lg rounded-3 fs-6" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Quyền hạn</label>
+                                <select name="role" id="roleSelect" class="form-select form-select-lg rounded-3 fs-6">
+                                    <option value="admin">Quản trị viên</option>
+                                    <option value="giangvien">Giảng viên</option> 
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Trạng thái</label>
+                                <select name="status" class="form-select form-select-lg rounded-3 fs-6">
+                                    <option value="open">Đang mở</option>
+                                    <option value="lock">Đã khóa</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-5 d-flex justify-content-center align-items-center gap-3">
+                                <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm">
+                                    Lưu thành viên
+                                </button>
+                                <a href="/thanhvien" class="btn btn-light px-5 py-2 rounded-pill fw-bold text-muted">
+                                    Hủy bỏ
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('specContainer');
+    const btnAdd = document.getElementById('btnAddSpec');
+
+    // Hàm tự động điền môn học
+    function updateSubjects(selectElement) {
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        const parentRow = selectElement.closest('.spec-row');
+        const subjectInput = parentRow.querySelector('.input-mon');
+        
+        try {
+            const subjectsData = JSON.parse(selectedOption.getAttribute('data-subjects') || '[]');
+            if (subjectsData.length > 0) {
+                subjectInput.value = subjectsData.map(s => s.name).join(', ');
+            } else {
+                subjectInput.value = "";
+            }
+        } catch (e) {
+            subjectInput.value = "";
+        }
+    }
+
+    container.addEventListener('change', function(e) {
+        if (e.target.classList.contains('select-lop')) {
+            updateSubjects(e.target);
+        }
+    });
+
+    if (btnAdd) {
+        btnAdd.addEventListener('click', () => {
+            const firstRow = container.querySelector('.spec-row');
+            const newRow = firstRow.cloneNode(true); 
+            
+            newRow.className = 'row g-2 mb-3 spec-row animation-fade-in';
+            newRow.querySelector('.select-lop').value = "";
+            newRow.querySelector('.input-mon').value = "";
+            
+            const removeBtn = newRow.querySelector('.btn-remove-spec');
+            removeBtn.style.display = 'block';
+            removeBtn.addEventListener('click', function() {
+                newRow.remove();
+            });
+
+            container.appendChild(newRow);
+        });
+    }
+
+    const roleSelect = document.getElementById('roleSelect');
+    const teacherFields = document.getElementById('teacherFields');
+
+    function toggleTeacherFields() {
+        if (roleSelect.value === 'giangvien') { 
+            teacherFields.style.display = 'block';
+        } else {
+            teacherFields.style.display = 'none';
+        }
+    }
+
+    if (roleSelect && teacherFields) {
+        roleSelect.addEventListener('change', toggleTeacherFields);
+        toggleTeacherFields(); 
+    }
+</script>
+
+<style>
+    .animation-fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .border-dashed {
+        border-style: dashed !important;
+    }
+</style>

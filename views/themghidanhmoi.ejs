@@ -1,0 +1,141 @@
+<div class="mb-3">
+    <a href="/danhsachdangky" class="text-muted text-decoration-none small d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách đăng ký
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 p-4">
+    <h3 class="text-primary fw-bold mb-4">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ghi Danh Học Viên Mới
+    </h3>
+    
+    <form action="/danhsachdangky/them" method="POST">
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <label class="form-label fw-bold">Học viên đăng ký</label>
+                <select name="studentId" class="form-select" required>
+                    <option value="">-- Chọn học viên --</option>
+                    <% students.forEach(st => { %>
+                        <option value="<%= st._id %>"><%= st.fullname %></option>
+                    <% }) %>
+                </select>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold">Trạng thái ghi danh</label>
+                <select name="registrationStatus" class="form-select form-select-sm">
+                    <option value="Chờ duyệt">Chờ duyệt</option>
+                    <option value="Đã duyệt">Đã duyệt</option>
+                    <option value="Từ chối">Từ chối</option>
+                </select>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 text-secondary fw-bold">Thông tin lớp học</h5>
+        </div>
+
+        <div id="class-container">
+            <div class="class-item row border rounded p-3 mb-3 bg-light position-relative">
+                <div class="col-md-3">
+                    <label class="small fw-bold text-primary">Khóa học đào tạo</label>
+                    <select id="courseFilter" class="form-select form-select-sm border-primary shadow-sm">
+                        <option value="">-- Chọn khóa học để lọc lớp --</option>
+                        <% if (typeof allCourses !== 'undefined') { %>
+                            <% allCourses.forEach(course => { %>
+                                <option value="<%= course._id %>"><%= course.ten %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="small fw-bold">Lớp học tiếp nhận</label>
+                    <select name="classId" id="classSelect" class="form-select form-select-sm" required>
+                        <option value="">-- Vui lòng chọn khóa học trước --</option>
+                        <% if (typeof classes !== 'undefined') { %>
+                            <% classes.forEach(c => { %>
+                                <option value="<%= c._id %>" data-course="<%= c.courseId %>">
+                                    <%= c.className %> <%= (c.fee && c.fee > 0) ? '(' + c.fee.toLocaleString() + 'đ)' : '' %>
+                                </option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="small fw-bold">Số tiền đã đóng (VNĐ)</label>
+                    <input type="text" name="paidAmount" id="paidAmountInput" class="form-control form-control-sm" placeholder="Ví dụ: 8.000.000">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="small fw-bold">Hình thức thanh toán</label>
+                    <select name="paymentMethod" class="form-select form-select-sm">
+                        <option value="Tiền mặt">Tiền mặt</option>
+                        <option value="Chuyển khoản">Chuyển khoản</option>
+                        <option value="Chưa thanh toán">Chưa thanh toán</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-5 d-flex justify-content-center align-items-center">
+            <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm">
+                Xác nhận ghi danh
+            </button>
+            <a href="/danhsachdangky" class="btn btn-light px-5 py-2 rounded-pill fw-bold text-muted me-3">
+                Hủy bỏ
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const courseFilter = document.getElementById('courseFilter');
+    const classSelect = document.getElementById('classSelect');
+    const paidAmountInput = document.getElementById('paidAmountInput');
+    const allOptions = Array.from(classSelect.querySelectorAll('option'));
+
+    function filterClasses() {
+        const selectedCourseId = courseFilter.value;
+        
+        allOptions.forEach(option => {
+            const courseIdOfClass = option.getAttribute('data-course');
+            if (option.value === "") {
+                option.style.display = "block";
+                option.hidden = false;
+            } else if (courseIdOfClass === selectedCourseId) {
+                option.style.display = "block";
+                option.hidden = false;
+            } else {
+                option.style.display = "none";
+                option.hidden = true;
+            }
+        });
+        classSelect.value = ""; 
+    }
+
+    // Tự động định dạng dấu chấm khi Vy gõ tiền cho đẹp (Tùy chọn)
+    paidAmountInput.addEventListener('input', function(e) {
+        let value = this.value.replace(/\D/g, "");
+        this.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    });
+
+    filterClasses();
+    courseFilter.addEventListener('change', filterClasses);
+
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        // TRƯỚC KHI GỬI: Xóa hết dấu chấm để Server nhận số nguyên (ví dụ 8000000)
+        paidAmountInput.value = paidAmountInput.value.replace(/\./g, "");
+
+        if (classSelect.value === "") {
+            e.preventDefault();
+            alert("Vy ơi, bà chưa chọn Lớp học kìa!");
+        }
+    });
+});
+</script>

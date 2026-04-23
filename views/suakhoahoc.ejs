@@ -1,0 +1,178 @@
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/khoahoc" class="btn btn-light rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center" 
+       style="width: 40px; height: 40px;">
+        <i class="bi bi-arrow-left fs-5"></i>
+    </a>
+    <h3 class="fw-bold mb-0 text-primary">
+        <i class="bi bi-pencil-square me-2"></i>Chỉnh sửa khóa học
+    </h3>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 p-4">
+    <form action="/khoahoc/sua/<%= khoahoc._id %>" method="POST">
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <label class="form-label fw-bold">Tên khóa học tổng quát</label>
+                <input type="text" name="ten" class="form-control" value="<%= khoahoc.ten %>" required>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold">Trạng thái</label>
+                <select name="trangthai" class="form-select text-center">
+                    <option value="Đang mở" <%= khoahoc.trangthai === 'Đang mở' ? 'selected' : '' %>>Đang mở</option>
+                    <option value="Đã đóng" <%= khoahoc.trangthai === 'Đã đóng' ? 'selected' : '' %>>Đã đóng</option>
+                    <option value="Nháp" <%= khoahoc.trangthai === 'Nháp' ? 'selected' : '' %>>Nháp</option>
+                </select>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 text-secondary fw-bold">Chỉnh sửa danh sách lớp học</h5>
+            <button type="button" id="add-class-btn" class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="bi bi-plus-lg"></i> Thêm lớp mới cho khóa này
+            </button>
+        </div>
+
+        <div id="class-container">
+            <% if(khoahoc.danhSachLop && khoahoc.danhSachLop.length > 0) { %>
+                <% khoahoc.danhSachLop.forEach((lop, index) => { %>
+                    <div class="class-item row border rounded p-3 mb-3 bg-light position-relative">
+                        <div class="col-md-4 mb-2">
+                            <label class="small fw-bold">Tên lớp cụ thể</label>
+                            <input type="text" name="tenLop[]" class="form-control form-control-sm" value="<%= lop.className %>" required>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="small fw-bold">Học phí (VNĐ)</label>
+                            <input type="text" 
+                                name="hocPhiLop[]" 
+                                class="form-control form-control-sm currency-input" 
+                                value="<%= lop.fee %>" 
+                                oninput="formatCurrency(this)">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="small fw-bold">Số lượng học viên</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" name="chiTieuLop[]" class="form-control" 
+                                       value="<%= lop.maxStudents %>" 
+                                       <%= !lop.maxStudents ? 'readonly style="background-color: #e9ecef;"' : '' %>
+                                       placeholder="<%= !lop.maxStudents ? '∞ Vô hạn' : 'Số lượng' %>">
+                                <div class="input-group-text bg-white border">
+                                    <input class="form-check-input mt-0 me-1" type="checkbox" onchange="toggleLimit(this)" <%= !lop.maxStudents ? 'checked' : '' %>>
+                                    <small>Vô hạn</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="small fw-bold">Hình thức</label>
+                            <select name="hinhThucLop[]" class="form-select form-select-sm text-center">
+                                <option value="Trực tiếp" <%= lop.hinhThucLop === 'Trực tiếp' ? 'selected' : '' %>>Trực tiếp</option>
+                                <option value="Online" <%= lop.hinhThucLop === 'Online' ? 'selected' : '' %>>Online</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-2 remove-class-btn" onclick="this.parentElement.remove()"></button>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-center gap-3"> 
+            <button type="button" id="btn-confirm-update" class="btn btn-warning px-5 py-2 rounded-pill shadow-sm fw-bold">
+                Cập nhật khóa học
+            </button>
+            <a href="/khoahoc" class="btn btn-light px-4 py-2 rounded-pill me-2">Quay lại</a>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Giữ nguyên toàn bộ phần Script của Vy vì tên name="tenLop[]" gửi về Server không đổi
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('.currency-input').forEach(input => {
+            formatCurrency(input);
+        });
+    });
+
+    function formatCurrency(input) {
+        let value = input.value.replace(/\D/g, ""); 
+        value = value.replace(/\B(?=(\d{3})+(?!\d))/g, "."); 
+        input.value = value;
+    }
+
+    function prepareData() {
+        const inputs = document.querySelectorAll('.currency-input');
+        inputs.forEach(input => {
+            input.value = input.value.replace(/\./g, "");
+        });
+    }
+
+    function toggleLimit(checkbox) {
+        const input = checkbox.closest('.input-group').querySelector('input[type="number"]');
+        if (checkbox.checked) {
+            input.value = "";
+            input.placeholder = "∞ Vô hạn";
+            input.readOnly = true;
+            input.style.backgroundColor = "#e9ecef";
+        } else {
+            input.placeholder = "Số lượng";
+            input.readOnly = false;
+            input.style.backgroundColor = "white";
+        }
+    }
+
+    document.getElementById('add-class-btn').addEventListener('click', function() {
+        const container = document.getElementById('class-container');
+        const newItem = document.createElement('div');
+        newItem.className = 'class-item row border rounded p-3 mb-3 bg-light position-relative';
+        newItem.innerHTML = `
+            <div class="col-md-4 mb-2">
+                <label class="small fw-bold">Tên lớp cụ thể</label>
+                <input type="text" name="tenLop[]" class="form-control form-control-sm" placeholder="Tên lớp" required>
+            </div>
+            <div class="col-md-2 mb-2">
+                <label class="small fw-bold">Học phí (VNĐ)</label>
+                <input type="text" name="hocPhiLop[]" class="form-control form-control-sm currency-input" placeholder="1.500.000" oninput="formatCurrency(this)">
+            </div>
+            <div class="col-md-3 mb-2">
+                <label class="small fw-bold">Số lượng học viên</label>
+                <div class="input-group input-group-sm">
+                    <input type="number" name="chiTieuLop[]" class="form-control" placeholder="Số lượng" min="0">
+                    <div class="input-group-text bg-white border">
+                        <input class="form-check-input mt-0 me-1" type="checkbox" onchange="toggleLimit(this)">
+                        <small>Vô hạn</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-2">
+                <label class="small fw-bold">Hình thức</label>
+                <select name="hinhThucLop[]" class="form-select form-select-sm text-center">
+                    <option value="Trực tiếp">Trực tiếp</option>
+                    <option value="Online">Online</option>
+                </select>
+            </div>
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-2 remove-class-btn" onclick="this.parentElement.remove()"></button>
+        `;
+        container.appendChild(newItem);
+    });
+
+    document.getElementById('btn-confirm-update').addEventListener('click', function() {
+        Swal.fire({
+            title: 'Bạn xác nhận cập nhật?',
+            text: "Hệ thống sẽ lưu lại toàn bộ thay đổi của khóa học này!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ffc107', 
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Cập nhật ngay',
+            cancelButtonText: 'Hủy bỏ',
+            reverseButtons: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                prepareData();
+                this.closest('form').submit();
+            }
+        });
+    });
+</script>

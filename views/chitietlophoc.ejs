@@ -1,0 +1,248 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a href="/lophoc" class="btn btn-light rounded-circle shadow-sm">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold mb-0 text-primary">Quản lý Lớp học</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item small"><a href="/lophoc" class="text-decoration-none">Lớp học</a></li>
+                    <li class="breadcrumb-item active small" aria-current="page"><%= classInfo.className %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <% if (currentUser && currentUser.role === 'admin') { %>
+            <a href="/lophoc/them-hoc-phan/<%= classInfo._id %>" class="btn btn-primary rounded-pill shadow-sm px-4">
+                <i class="bi bi-plus-circle-fill me-2"></i>Thêm học phần
+            </a>
+        <% } %>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-primary bg-opacity-10 text-primary h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-info-circle-fill fs-2"></i>
+                <div>
+                    <div class="small fw-bold text-uppercase">Mã lớp</div>
+                    <div class="fw-bold fs-5"><%= classInfo.classCode %></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <% 
+            const isFull = studentList.length >= classInfo.maxStudents;
+            const sisoClass = isFull ? 'bg-danger text-danger' : 'bg-success text-success';
+        %>
+        <div class="card border-0 shadow-sm rounded-4 p-3 <%= sisoClass %> bg-opacity-10 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-people-fill fs-2"></i>
+                <div>
+                    <div class="small fw-bold text-uppercase">Sĩ số thực tế</div>
+                    <div class="fw-bold fs-5"><%= studentList.length %> / <%= classInfo.maxStudents %></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-warning bg-opacity-10 text-warning h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-calendar-event-fill fs-2"></i>
+                <div>
+                    <div class="small fw-bold text-uppercase">Ngày khai giảng</div>
+                    <div class="fw-bold fs-5">
+                        <%= classInfo.startDate ? new Date(classInfo.startDate).toLocaleDateString('vi-VN') : 'Chưa định ngày' %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 p-0">
+        <ul class="nav nav-tabs nav-fill border-bottom-0" id="classTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active py-3 fw-bold" id="students-tab" data-bs-toggle="tab" data-bs-target="#students" type="button">
+                    <i class="bi bi-people-fill me-2"></i>Học viên (<%= studentList.length %>)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link py-3 fw-bold" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button">
+                    <i class="bi bi-calendar-week-fill me-2"></i>Lịch giảng dạy
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link py-3 fw-bold" id="subjects-tab" data-bs-toggle="tab" data-bs-target="#subjects" type="button">
+                    <i class="bi bi-journal-bookmark-fill me-2"></i>Tên học phần
+                </button>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="tab-content" id="classTabContent">
+            <div class="tab-pane fade show active p-4" id="students" role="tabpanel">
+                <% if (!studentList || studentList.length === 0) { %>
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-person-x display-4 text-light"></i>
+                        <p class="mt-2">Chưa có học viên nào trong lớp này.</p>
+                    </div>
+                <% } else { %>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light text-uppercase small fw-bold">
+                            <tr>
+                                <th class="ps-3" style="width: 10%">STT</th>
+                                <th style="width: 35%">Học viên</th>
+                                <th style="width: 35%">Liên hệ</th>
+                                <th class="text-center" style="width: 20%">Học phí</th>
+                                </tr>
+                        </thead>
+                        <tbody>
+                            <% studentList.forEach((st, index) => { %>
+                                <tr>
+                                    <td class="ps-3"><%= index + 1 %></td>
+                                    <td><div class="fw-bold text-primary"><%= st.fullname %></div></td>
+                                    <td>
+                                        <div class="small"><i class="bi bi-envelope me-1 text-muted"></i><%= st.email %></div>
+                                        <div class="small text-muted"><i class="bi bi-telephone me-1"></i><%= st.phone %></div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge <%= st.feeStatus === 'Đã hoàn thành' ? 'bg-success' : 'bg-danger' %> rounded-pill px-3">
+                                            <%= st.feeStatus %>
+                                        </span>
+                                    </td>
+                                    </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </div>
+
+            <div class="tab-pane fade p-4" id="schedule" role="tabpanel">
+                <% if (!scheduleList || scheduleList.length === 0) { %>
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-calendar-x display-4 text-light"></i>
+                        <p class="mt-2">Lớp này hiện chưa được xếp lịch dạy.</p>
+                        
+                        <% if (currentUser && currentUser.role === 'admin') { %>
+                            <a href="/xeplichgiangday/them" class="btn btn-primary btn-sm rounded-pill px-4 mt-2 shadow-sm">
+                                Xếp lịch ngay
+                            </a>
+                        <% } else { %>
+                            <p class="small text-secondary italic">(Vui lòng liên hệ bộ phận quản lý để cập nhật lịch)</p>
+                        <% } %>
+                    </div>
+                <% } else { %>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light text-uppercase small fw-bold">
+                            <tr>
+                                <th>Thứ</th>
+                                <th>Ca học</th>
+                                <th>Giảng viên</th>
+                                <th>Phòng</th>
+                                <th>Thời gian áp dụng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% scheduleList.forEach(sch => { %>
+                                <tr>
+                                    <td class="fw-bold text-primary"><%= sch.thuTrongTuan %></td>
+                                    <td><span class="badge bg-light text-dark border fw-normal"><%= sch.caHoc %></span></td>
+                                    <td><%= sch.giangVien ? sch.giangVien.fullname : 'N/A' %></td>
+                                    <td><i class="bi bi-door-open me-1"></i><%= sch.phongHocId ? sch.phongHocId.roomName : 'N/A' %></td>
+                                    <td class="small text-muted">
+                                        <%= new Date(sch.ngayBatDau).toLocaleDateString('vi-VN') %> - 
+                                        <%= new Date(sch.ngayKetThuc).toLocaleDateString('vi-VN') %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </div>
+
+            <div class="tab-pane fade p-0" id="subjects" role="tabpanel" style="overflow: visible !important;">
+                <div class="table-responsive" style="overflow: visible !important;">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-uppercase small fw-bold">
+                            <tr>
+                                <th class="ps-4">Tên học phần</th>
+                                <th>Giáo viên</th>
+                                <th class="text-center">Số tiết</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-center pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if(classInfo.subjects && classInfo.subjects.length > 0) { %>
+                                <% classInfo.subjects.forEach((sub) => { %>
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold"><%= sub.name %></div>
+                                            <small class="text-muted">Mã: <%= sub.code %></small>
+                                        </td>
+                                        <td><%= sub.teacher %></td>
+                                        <td class="text-center"><%= sub.lessons %></td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info text-white rounded-pill px-3"><%= sub.status %></span>
+                                        </td>
+                                        <td class="text-center pe-4" style="overflow: visible;">
+                                            <div class="dropdown">
+                                                <button class="btn btn-link text-dark p-0 shadow-none" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed">
+                                                    <i class="bi bi-three-dots-vertical fs-5"></i>
+                                                </button>
+                                                
+                                                <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="z-index: 1060;">
+                                                    <li>
+                                                        <a class="dropdown-item btn-edit-subject py-2" 
+                                                        href="javascript:void(0)" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#editSubjectModal" 
+                                                        data-code="<%= sub.code %>" 
+                                                        data-name="<%= sub.name %>" 
+                                                        data-teacher="<%= sub.teacher %>" 
+                                                        data-lessons="<%= sub.lessons %>" 
+                                                        data-status="<%= sub.status %>">
+                                                            <i class="bi bi-pencil me-2 text-warning"></i> Sửa
+                                                        </a>
+                                                    </li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li>
+                                                        <a class="dropdown-item text-danger btn-remove-subject py-2" 
+                                                        href="javascript:void(0)" 
+                                                        data-id="<%= sub.code %>" 
+                                                        data-name="<%= sub.name %>">
+                                                            <i class="bi bi-x-circle me-2"></i> Gỡ
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr><td colspan="5" class="text-center py-5 text-muted">Chưa có học phần nào</td></tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link { color: #6c757d; border: none; border-bottom: 3px solid transparent; }
+    .nav-tabs .nav-link.active { 
+        color: #0d6efd !important; 
+        background: transparent !important;
+        border-bottom: 3px solid #0d6efd !important;
+    }
+    .card-header .nav-item:not(:last-child) { border-right: 1px solid #eee; }
+</style>

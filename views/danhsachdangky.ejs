@@ -1,0 +1,204 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-primary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-card-checklist fs-1"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0 text-primary">Danh sách đăng ký</h2>
+                    <p class="text-muted mb-0">Quản lý ghi danh học viên và vận hành lớp học</p>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/danhsachdangky/export-excel?classId=<%= filters.classId %>&courseId=<%= filters.courseId %>&status=<%= filters.status %>" 
+                class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Xuất Excel
+            </a>
+            <a href="/danhsachdangky/them" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill">
+                <i class="bi bi-person-plus-fill me-2"></i>Ghi danh mới
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-3">
+            <form class="row g-3 align-items-end" method="GET" action="/danhsachdangky">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Tìm kiếm học viên</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control border-start-0 ps-0" placeholder="Tên hoặc SĐT..." value="<%= filters.search || '' %>">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Lọc theo khóa học</label>
+                    <select name="courseId" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tất cả khóa học</option>
+                        <% if (typeof allCourses !== 'undefined') { %>
+                            <% allCourses.forEach(course => { %>
+                                <option value="<%= course._id %>" <%= filters.courseId == course._id ? 'selected' : '' %>><%= course.ten %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Lọc theo lớp</label>
+                    <select name="classId" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tất cả lớp học</option>
+                        <% if (typeof classes !== 'undefined') { %>
+                            <% classes.forEach(c => { %>
+                                <option value="<%= c._id %>" <%= filters.classId == c._id ? 'selected' : '' %>><%= c.className %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Trạng thái đăng ký</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Chờ duyệt" <%= filters.status == 'Chờ duyệt' ? 'selected' : '' %>>Chờ duyệt</option>
+                        <option value="Đã duyệt" <%= filters.status == 'Đã duyệt' ? 'selected' : '' %>>Đã duyệt</option>
+                        <option value="Từ chối" <%= filters.status == 'Từ chối' ? 'selected' : '' %>>Từ chối</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive" style="overflow: visible !important;">
+                <table class="table table-hover align-middle mb-0" style="table-layout: fixed; width: 100%;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" style="width: 50px;">#</th>
+                            <th style="width: 20%;">Học viên</th>
+                            <th style="width: 28%;">Lớp học</th>
+                            <th class="text-center" style="width: 15%;">Ngày đăng ký</th>
+                            <th class="text-center" style="width: 15%;">Thanh toán</th>
+                            <th class="text-center" style="width: 12%;">Trạng thái</th>
+                            <th class="text-center pe-4" style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (registrations && registrations.length > 0) { %>
+                            <% registrations.forEach((reg, index) => { %>
+                            <tr>
+                                <td class="ps-4 text-muted fw-bold"><%= index + 1 %></td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate">
+                                        <% if(reg.studentId) { %>
+                                            <a href="/users/edit/<%= reg.studentId._id %>" class="text-decoration-none text-primary">
+                                                <%= reg.studentId.fullname %>
+                                            </a>
+                                        <% } else { %>
+                                            Chưa cập nhật
+                                        <% } %>
+                                    </div>
+                                    <small class="text-muted d-block">
+                                        <%= (reg.studentId && reg.studentId.phone) ? reg.studentId.phone : 'Chưa có SĐT' %>
+                                    </small>
+                                </td>
+                                <td style="overflow: visible;">
+                                    <% if (reg.classId && reg.classId._id) { %>
+                                        <a href="/lophoc/chitiet/<%= reg.classId._id %>"
+                                        class="text-decoration-none"
+                                        style="display: inline-block; transition: all 0.2s;">
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-2 rounded-2" 
+                                                style="cursor: pointer; font-weight: 600;"
+                                                onmouseover="this.style.backgroundColor='#0dcaf0'; this.style.color='white';" 
+                                                onmouseout="this.style.backgroundColor=''; this.style.color='';">
+                                                <i class="bi bi-box-arrow-in-right me-1"></i>
+                                                <%= reg.classId.className %>
+                                            </span>
+                                        </a>
+                                    <% } else { %>
+                                        <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-style: italic;">N/A</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-center text-muted">
+                                    <%= reg.registrationDate ? new Date(reg.registrationDate).toLocaleDateString('vi-VN') : 'N/A' %>
+                                </td>
+                                
+                                <td class="text-center fw-bold">
+                                    <div class="small"><%= reg.paidAmount ? reg.paidAmount.toLocaleString() : '0' %>đ</div>
+                                    <% if (reg.tuitionStatus === 'Đã hoàn thành') { %>
+                                        <span class="text-success small" style="font-size: 0.7rem;"><i class="bi bi-check-circle-fill me-1"></i>Đã đóng đủ</span>
+                                    <% } else { %>
+                                        <span class="text-danger small" style="font-size: 0.7rem;"><i class="bi bi-exclamation-circle-fill me-1"></i>Còn nợ</span>
+                                    <% } %>
+                                </td>
+
+                                <td class="text-center">
+                                    <% if (reg.registrationStatus === 'Đã duyệt') { %>
+                                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3">Đã duyệt</span>
+                                    <% } else if (reg.registrationStatus === 'Từ chối' || reg.registrationStatus === 'Đã hủy') { %>
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3"><%= reg.registrationStatus %></span>
+                                    <% } else { %>
+                                        <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-3">Chờ duyệt</span>
+                                    <% } %>
+                                </td>
+
+                                <td class="text-center pe-4">
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-dark p-0 shadow-none" type="button" data-bs-toggle="dropdown">
+                                            <i class="bi bi-three-dots-vertical fs-5"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                            <% if (reg.registrationStatus === 'Chờ duyệt') { %>
+                                                <li><a class="dropdown-item py-2 text-success fw-bold" href="/danhsachdangky/duyet/<%= reg._id %>"><i class="bi bi-check2-circle me-2"></i>Duyệt ghi danh</a></li>
+                                                <li><a class="dropdown-item py-2 text-danger" href="/danhsachdangky/tuchoi/<%= reg._id %>"><i class="bi bi-x-circle me-2"></i>Từ chối</a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                            <% } %>
+                                            <li><a class="dropdown-item py-2" href="/danhsachdangky/in-phieu/<%= reg._id %>" target="_blank"><i class="bi bi-printer me-2"></i>In phiếu xác nhận</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger py-2 fw-medium btn-delete-registration" 
+                                                href="javascript:void(0)" 
+                                                data-id="<%= reg._id %>" 
+                                                data-name="<%= reg.studentId ? reg.studentId.fullname : 'Hồ sơ này' %>">
+                                                    <i class="bi bi-trash3 me-2"></i>Xóa hồ sơ
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">Chưa có dữ liệu đăng ký phù hợp.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.querySelectorAll('.btn-delete-registration').forEach(button => {
+        button.addEventListener('click', function() {
+            const regId = this.getAttribute('data-id');
+            const studentName = this.getAttribute('data-name');
+
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa hồ sơ đăng ký của "${studentName}"? Hành động này không thể hoàn tác!`,
+                icon: 'warning', 
+                showCancelButton: true,
+                confirmButtonColor: '#d33', 
+                cancelButtonColor: '#6c757d', 
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `/danhsachdangky/xoa/${regId}`;
+                }
+            });
+        });
+    });
+</script>

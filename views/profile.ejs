@@ -1,0 +1,97 @@
+<style>
+    /* Container để giữ icon máy ảnh */
+    .avatar-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    /* Nút máy ảnh nhỏ */
+    .camera-icon {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: #ffffff;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #ddd;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        color: #333;
+        transition: all 0.3s;
+    }
+
+    .camera-icon:hover {
+        background: #f8f9fa;
+        color: #1e73be;
+        transform: scale(1.1);
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="p-4 text-center" style="background: linear-gradient(135deg, #74b9ff 0%, #357ABD 100%);">
+                    
+                    <div class="avatar-wrapper mb-3">
+                        <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow" 
+                             style="width: 100px; height: 100px;">
+                            <i class="bi bi-person-fill text-primary" style="font-size: 60px;"></i>
+                        </div>
+                        
+                        <label for="fileInput" class="camera-icon" title="Cập nhật ảnh đại diện">
+                            <i class="bi bi-camera-fill" style="font-size: 16px;"></i>
+                        </label>
+                        <input type="file" id="fileInput" style="display: none;" accept="image/*">
+                    </div>
+
+                    <h4 class="text-white fw-bold mb-1">
+                        <%= (typeof user !== 'undefined' && user) ? user.fullname : 'Thành viên' %>
+                    </h4>
+
+                    <p class="mb-0 fw-bold" style="color: #111; letter-spacing: 2px; font-size: 12px;">
+                        <%= (typeof user !== 'undefined' && user && user.role === 'admin') ? 'QUẢN TRỊ VIÊN' : 'GIẢNG VIÊN' %>
+                    </p>
+                </div>
+
+                <div class="card-body p-4 bg-white">
+                    <div class="row g-4">
+                        <div class="col-12 border-bottom pb-2 mb-2">
+                            <h5 class="fw-bold text-dark"><i class="bi bi-info-circle me-2"></i>Thông tin chi tiết</h5>
+                        </div>
+                        
+                        <div class="col-6">
+                            <small class="text-muted d-block">Tên đăng nhập</small>
+                            <span class="fw-bold text-dark"><%= user.username %></span>
+                        </div>
+                        
+                        <div class="col-6">
+                            <small class="text-muted d-block">Trạng thái</small>
+                            <span class="badge bg-success-subtle text-success rounded-pill">Đang hoạt động</span>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted d-block">Địa chỉ Email</small>
+                            <span class="text-dark"><%= user.email || 'Chưa cập nhật' %></span>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted d-block">Số điện thoại</small>
+                            <span class="text-dark"><%= user.phone || 'Chưa cập nhật' %></span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="javascript:history.back()" class="btn btn-light w-100 py-2 border-0" style="background-color: #f8f9fa; color: #6c757d; border-radius: 8px; font-weight: 500;">
+                            <i class="bi bi-arrow-left me-2"></i> Quay lại trang trước
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

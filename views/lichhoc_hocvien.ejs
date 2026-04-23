@@ -1,0 +1,76 @@
+<div class="container mt-4">
+    <div class="d-flex align-items-start mb-4">
+        <i class="bi bi-calendar3 text-primary fs-1 me-3"></i>
+        <div>
+            <h2 class="fw-bold mb-0 text-primary" style="line-height: 1.2;">
+                Lịch học cá nhân
+            </h2>
+            <p class="text-muted mb-0">Theo dõi thời gian và địa điểm các buổi học của bạn</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="table-responsive" style="overflow: visible;"> 
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3">Thứ</th>
+                        <th class="py-3">Ca học</th>
+                        <th class="py-3">Lớp học</th>
+                        <th class="py-3">Giảng viên</th> 
+                        <th class="py-3">Phòng học</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (lichHoc && lichHoc.length > 0) { %>
+                        <% lichHoc.forEach(item => { %>
+                            <tr>
+                                <td class="ps-4 text-dark fw-bold"><%= item.thuTrongTuan %></td>
+                                <td><span class="badge bg-primary-subtle text-primary"><%= item.caHoc %></span></td>
+                                <td>
+                                    <div class="fw-medium text-dark"><%= item.classId ? item.classId.className : 'N/A' %></div>
+                                </td>
+                                <td><%= item.giangVien ? item.giangVien.fullname : 'Đang cập nhật' %></td>
+                                <td>
+                                    <i class="bi bi-geo-alt text-danger me-1"></i>
+                                    <%= item.phongHocId ? item.phongHocId.roomName : 'Đang cập nhật' %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr><td colspan="5" class="text-center py-5 text-muted">Hiện tại Vy chưa có lịch học nào.</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Ẩn menu Quản trị
+        const adminMenu = document.querySelector('.nav-link.dropdown-toggle');
+        if (adminMenu && adminMenu.innerText.includes('Quản trị hệ thống')) {
+            adminMenu.parentElement.style.display = 'none';
+        }
+
+        // 2. Chèn menu học viên 
+        if (!document.getElementById('student-menu-added')) {
+            const currentPath = window.location.pathname;
+            
+            const studentMenuHtml = `
+            <div id="student-menu-added" class="d-flex" style="list-style: none;">
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath === '/hocvien/trang-chu-ca-nhan' ? 'text-primary' : 'text-dark'}" href="/hocvien/trang-chu-ca-nhan">Trang chủ</a></li>
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath.includes('khoahoc') ? 'text-primary' : 'text-dark'}" href="/hocvien/khoahoc">Khóa học</a></li>
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath.includes('lichhoc') ? 'text-primary' : 'text-dark'}" href="/hocvien/lichhoc">Lịch học</a></li>
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath.includes('hocphi') ? 'text-primary' : 'text-dark'}" href="/hocvien/hocphi">Học phí</a></li>
+            </div>
+            `;
+
+            const navbarNav = document.querySelector('.navbar-nav') || document.querySelector('ul.d-flex');
+            if (navbarNav) {
+                navbarNav.insertAdjacentHTML('afterbegin', studentMenuHtml);
+            }
+        }
+    });
+</script>

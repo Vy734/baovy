@@ -1,0 +1,266 @@
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --info-gradient: linear-gradient(135deg, #2af598 0%, #009efd 100%);
+        --danger-gradient: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+    }
+
+    .card-custom {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.3s ease;
+    }
+    .card-custom:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #f1f3f5;
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::top {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 100%;
+        background: var(--primary-gradient);
+    }
+
+    .welcome-banner {
+        background: var(--primary-gradient);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 20px rgba(118, 75, 162, 0.2);
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+    }
+
+    .section-title i {
+        margin-right: 8px;
+        color: #764ba2;
+        font-size: 1.1rem;
+    }
+
+    .badge {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .table {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+    .table tbody tr {
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        border-radius: 12px;
+    }
+
+    .table td, .table th {
+        border: none !important;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="welcome-banner d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold mb-2">Xin chào, <%= currentUser.fullname %>! ✨</h1>
+            <p class="mb-0 opacity-75">Hôm nay là <%= new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+            <div class="mt-3">
+                <span class="badge bg-white text-success px-3 py-2 ms-2 shadow-sm">
+                    Trạng thái: <%= (currentUser.status === 'active' || currentUser.status === 'open') ? 'Đang học tập' : 'Tạm dừng' %>
+                </span>
+            </div>
+        </div>
+        <div class="d-none d-md-block">
+            <i class="bi bi-mortarboard" style="font-size: 4.5rem; opacity: 0.15;"></i>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card-custom shadow-sm p-3 stat-card" style="border-left: 5px solid #60a5fa;">
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.5px;">Khóa học</small>
+                <h4 class="fw-bold text-dark mt-2 mb-0 fs-4"><%= thongKe.soKhoaHoc %></h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card-custom shadow-sm p-3 stat-card" style="border-left: 5px solid #4ade80;">
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.5px;">Lớp đang học</small>
+                <h4 class="fw-bold text-dark mt-2 mb-0 fs-5 text-truncate" title="<%= thongKe.tenLop %>">
+                    <%= thongKe.tenLop %>
+                </h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card-custom shadow-sm p-3 stat-card" style="border-left: 5px solid #818cf8;">
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.5px;">Buổi học tới</small>
+                <h4 class="fw-bold text-primary mt-2 mb-0 fs-5">
+                    <%= (lichHoc && lichHoc.length > 0) ? lichHoc[0].thuTrongTuan + ' - ' + lichHoc[0].caHoc : 'Chưa có lịch' %>
+                </h4>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card-custom shadow-sm p-3 stat-card" style="border-left: 5px solid #f87171;">
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.5px;">Học phí</small>
+                <h4 class="fw-bold mt-2 mb-0 fs-5 <%= thongKe.hocPhi === 'Còn nợ' ? 'text-danger' : 'text-success' %>">
+                    <%= thongKe.hocPhi || 'Đã hoàn thành' %>
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <i class="bi bi-calendar-check-fill"></i> LỊCH HỌC CHI TIẾT TRONG TUẦN
+    </div>
+    <div class="card card-custom shadow-sm mb-5 table-container">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">THỨ</th>
+                        <th class="py-3">CA HỌC</th>
+                        <th class="py-3">LỚP HỌC</th>
+                        <th class="py-3">PHÒNG</th>
+                        <th class="py-3">GIẢNG VIÊN</th>
+                        <th class="pe-4 py-3 text-end">HÀNH ĐỘNG</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (lichHoc && lichHoc.length > 0) { %>
+                        <% lichHoc.forEach(item => { %>
+                            <tr>
+                                <td class="ps-4 fw-bold text-primary"><%= item.thuTrongTuan %></td>
+                                <td>
+                                    <span class="badge bg-light text-dark border p-2">
+                                        <%= item.caHoc %>
+                                    </span>
+                                </td>
+                                <td class="fw-medium"><%= lopHoc ? lopHoc.className : 'N/A' %></td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-geo-alt text-danger me-2"></i>
+                                        <%= item.phongHocId ? item.phongHocId.roomName : 'Đang cập nhật' %>
+                                    </div>
+                                </td>
+                                <td><%= item.giangVien ? item.giangVien.fullname : 'Chưa phân công' %></td>
+                                <td class="pe-4 text-end">
+                                    <a href="/lophoc/chitiet/<%= lopHoc ? lopHoc._id : '#' %>"
+                                       class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+                                        Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted italic">
+                                Hiện tại chưa có lịch học nào được xếp cho bạn.
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <i class="bi bi-megaphone-fill"></i> THÔNG BÁO & NHẮC NHỞ
+    </div>
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card card-custom shadow-sm p-4">
+                <% if (thongKe.hocPhi === 'Còn nợ') { %>
+                    <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center p-4 mb-4"
+                         style="border-radius: 14px;">
+                        <i class="bi bi-exclamation-diamond-fill fs-1 me-3"></i>
+                        <div>
+                            <h5 class="alert-heading fw-bold mb-1">Cần thanh toán học phí!</h5>
+                            <p class="mb-0">
+                                Hệ thống ghi nhận bạn vẫn còn khoản phí chưa hoàn thành. Vy vui lòng ghé văn phòng trung tâm để được hỗ trợ nhé!
+                            </p>
+                        </div>
+                    </div>
+                <% } %>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex align-items-start py-3 border-0">
+                        <div class="bg-light p-3 rounded-circle me-3">
+                            <i class="bi bi-award text-warning fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Cố gắng lên nhé!</h6>
+                            <p class="text-muted small mb-0">
+                                Hệ thống Khai Trí luôn đồng hành cùng quá trình học tập của <%= currentUser.fullname %>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="list-group-item d-flex align-items-start py-3 border-0">
+                        <div class="bg-light p-3 rounded-circle me-3">
+                            <i class="bi bi-info-circle text-info fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Kiểm tra lịch học</h6>
+                            <p class="text-muted small mb-0">
+                                Lịch học có thể thay đổi vào tuần tới, hãy thường xuyên cập nhật trang này.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Ẩn menu Quản trị (nếu có)
+        const adminMenu = document.querySelector('.nav-link.dropdown-toggle');
+        if (adminMenu && adminMenu.innerText.includes('Quản trị hệ thống')) {
+            adminMenu.parentElement.style.display = 'none';
+        }
+
+        // 2. Kiểm tra xem đã có menu học viên chưa để tránh bị lặp (double)
+        if (!document.getElementById('student-menu-added')) {
+            const currentPath = window.location.pathname;
+            
+            const studentMenuHtml = `
+            <div id="student-menu-added" class="d-flex" style="list-style: none;">
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath === '/hocvien/trang-chu-ca-nhan' ? 'text-primary' : 'text-dark'}" href="/hocvien/trang-chu-ca-nhan">Trang chủ</a></li>
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath.includes('khoahoc') ? 'text-primary' : 'text-dark'}" href="/hocvien/khoahoc">Khóa học</a></li>
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath.includes('lichhoc') ? 'text-primary' : 'text-dark'}" href="/hocvien/lichhoc">Lịch học</a></li>
+                <li class="nav-item px-2"><a class="nav-link fw-bold ${currentPath.includes('hocphi') ? 'text-primary' : 'text-dark'}" href="/hocvien/hocphi">Học phí</a></li>
+            </div>
+            `;
+
+            const navbarNav = document.querySelector('.navbar-nav') || document.querySelector('ul.d-flex');
+            if (navbarNav) {
+                navbarNav.insertAdjacentHTML('afterbegin', studentMenuHtml);
+            }
+        }
+    });
+</script>

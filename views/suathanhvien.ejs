@@ -1,0 +1,194 @@
+<div class="container-fluid py-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="/thanhvien" class="btn btn-light rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center" 
+           style="width: 40px; height: 40px;">
+            <i class="bi bi-arrow-left fs-5"></i>
+        </a>
+        <h3 class="fw-bold mb-0 text-primary">
+            <i class="bi bi-pencil-square me-2"></i>Cập nhật thành viên
+        </h3>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 p-4">
+        <form action="/thanhvien/sua/<%= user._id %>" method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Họ và tên</label>
+                    <input type="text" name="fullname" class="form-control form-control-lg fs-6" value="<%= user.fullname %>" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">@</span>
+                        <input type="text" name="username" class="form-control form-control-lg fs-6 border-start-0" value="<%= user.username %>" required>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Email</label>
+                    <input type="email" name="email" class="form-control form-control-lg fs-6" value="<%= user.email %>" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Quyền hạn</label>
+                    <select name="role" id="roleSelect" class="form-select form-select-lg fs-6" style="font-weight: normal;">
+                        <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>Quản trị viên</option>
+                        <option value="giangvien" <%= user.role === 'giangvien' ? 'selected' : '' %>>Giảng viên</option> 
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Số điện thoại</label>
+                    <input type="text" name="phone" class="form-control form-control-lg fs-6" value="<%= user.phone %>">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Trạng thái tài khoản</label>
+                    <select name="status" class="form-select form-select-lg fs-6">
+                        <option value="open" <%= user.status === 'open' ? 'selected' : '' %>>Đang mở</option>
+                        <option value="lock" <%= user.status === 'lock' ? 'selected' : '' %>>Đã khóa</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div id="teacherFields" style="<%= user.role === 'giangvien' ? 'display:block;' : 'display:none;' %>">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0 text-secondary fw-bold">Chuyên môn giảng dạy</h5>
+                    <button type="button" id="btnAddSpec" class="btn btn-sm btn-outline-primary rounded-pill">
+                        <i class="bi bi-plus-lg"></i> Thêm lớp dạy mới
+                    </button>
+                </div>
+
+                <div id="specContainer">
+                    <% 
+                        let currentSpecs = [];
+                        if(user.specialization) {
+                            currentSpecs = user.specialization.split(' | ').map(s => {
+                                let parts = s.split(': ');
+                                return { className: parts[0], subjects: parts[1] || '' };
+                            });
+                        }
+                    %>
+
+                    <% if(currentSpecs.length > 0) { %>
+                        <% currentSpecs.forEach((item, index) => { %>
+                            <div class="spec-item row border rounded p-3 mb-3 bg-light position-relative mx-0">
+                                <div class="col-md-4 mb-2">
+                                    <label class="small fw-bold">Lớp học</label>
+                                    <select name="spec_class[]" class="form-select form-select-sm select-lop" required>
+                                        <option value="">-- Chọn lớp --</option>
+                                        <% listLopHoc.forEach(lop => { %>
+                                            <option value="<%= lop.className %>" 
+                                                data-subjects='<%= JSON.stringify(lop.subjects) %>'
+                                                <%= item.className === lop.className ? 'selected' : '' %>>
+                                                <%= lop.className %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="col-md-8 mb-2 pe-5">
+                                    <label class="small fw-bold">Học phần giảng dạy</label>
+                                    <input type="text" name="spec_subjects[]" class="form-control form-control-sm input-mon" value="<%= item.subjects %>" readonly>
+                                </div>
+                                <button type="button" class="btn-close position-absolute top-0 end-0 m-2 btn-remove-spec"></button>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="spec-item row border rounded p-3 mb-3 bg-light position-relative mx-0">
+                            <div class="col-md-4 mb-2">
+                                <label class="small fw-bold">Lớp học</label>
+                                <select name="spec_class[]" class="form-select form-select-sm select-lop">
+                                    <option value="">-- Chọn lớp --</option>
+                                    <% listLopHoc.forEach(lop => { %>
+                                        <option value="<%= lop.className %>" data-subjects='<%= JSON.stringify(lop.subjects) %>'>
+                                            <%= lop.className %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="col-md-8 mb-2 pe-5">
+                                <label class="small fw-bold">Học phần giảng dạy</label>
+                                <input type="text" name="spec_subjects[]" class="form-control form-control-sm input-mon" readonly>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex justify-content-center gap-3"> <button type="button" id="btn-confirm-update" class="btn btn-warning px-5 py-2 rounded-pill shadow-sm fw-bold">
+                    Cập nhật thành viên
+                </button>
+                <a href="/thanhvien" class="btn btn-light px-5 py-2 rounded-pill">Hủy bỏ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Hàm cập nhật môn học khi chọn lớp
+    function updateSubjects(selectElement) {
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        const parentRow = selectElement.closest('.spec-item');
+        const subjectInput = parentRow.querySelector('.input-mon');
+        
+        try {
+            const subjectsData = JSON.parse(selectedOption.getAttribute('data-subjects') || '[]');
+            subjectInput.value = subjectsData.map(s => s.name).join(', ');
+        } catch (e) {
+            subjectInput.value = "";
+        }
+    }
+
+    document.getElementById('specContainer').addEventListener('change', function(e) {
+        if (e.target.classList.contains('select-lop')) {
+            updateSubjects(e.target);
+        }
+    });
+
+    document.getElementById('btnAddSpec').addEventListener('click', function() {
+        const container = document.getElementById('specContainer');
+        const firstItem = container.querySelector('.spec-item');
+        const newItem = firstItem.cloneNode(true);
+        
+        newItem.querySelector('.select-lop').value = "";
+        newItem.querySelector('.input-mon').value = "";
+        
+        const removeBtn = newItem.querySelector('.btn-remove-spec') || document.createElement('button');
+        if (!newItem.querySelector('.btn-remove-spec')) {
+            removeBtn.type = "button";
+            removeBtn.className = "btn-close position-absolute top-0 end-0 m-2 btn-remove-spec";
+            newItem.appendChild(removeBtn);
+        }
+        
+        removeBtn.onclick = function() { newItem.remove(); };
+        container.appendChild(newItem);
+    });
+
+    document.querySelectorAll('.btn-remove-spec').forEach(btn => {
+        btn.onclick = function() { this.closest('.spec-item').remove(); };
+    });
+
+    document.getElementById('roleSelect').addEventListener('change', function() {
+        const teacherFields = document.getElementById('teacherFields');
+        teacherFields.style.display = (this.value === 'giangvien') ? 'block' : 'none';
+    });
+
+    document.getElementById('btn-confirm-update').addEventListener('click', function() {
+        Swal.fire({
+            title: 'Bạn xác nhận cập nhật?',
+            text: "Toàn bộ thông tin thành viên sẽ được lưu lại!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ffc107', 
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Cập nhật ngay',
+            cancelButtonText: 'Hủy bỏ',
+            reverseButtons: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.closest('form').submit();
+            }
+        });
+    });
+</script>

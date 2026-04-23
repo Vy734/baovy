@@ -1,0 +1,187 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-primary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-mortarboard-fill fs-1"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0 text-primary">Học Viên</h2>
+                    <p class="text-muted mb-0">Quản lý danh sách học viên đăng ký khóa học</p>
+                </div>
+            </div>
+        </div>
+        <% if (currentUser && currentUser.role === 'admin') { %>
+            <a href="/hocvien/them" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill">
+                <i class="bi bi-person-plus-fill me-2"></i>Thêm học viên mới
+            </a>
+        <% } %>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+                <span class="input-group-text bg-white border-0 ps-3">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" id="studentSearchInput" class="form-control border-0 py-2 shadow-none" 
+                       placeholder="Tìm kiếm..." onkeyup="searchStudent()">
+            </div>
+        </div>
+        <div class="col-md-7 d-flex align-items-center">
+            <small id="searchCount" class="text-muted fw-bold d-none"></small>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive" style="overflow: visible !important;">
+                <table class="table table-hover align-middle mb-0" style="table-layout: fixed; width: 100%;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" style="width: 60px;">#</th>
+                            <th style="width: 30%;">Họ và tên</th> 
+                            <th style="width: 30%;">Gmail</th> 
+                            <th class="text-center" style="width: 20%;">Tên đăng nhập</th>
+                            <th class="text-center" style="width: 25%;">Quyền hạn</th>
+                            <th class="text-center pe-4" style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <% if (students && students.length > 0) { %>
+                            <% students.forEach((u, index) => { %>
+                            <tr>
+                                <td class="ps-4 text-muted fw-bold"><%= index + 1 %></td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate student-name" title="<%= u.fullname %>">
+                                        <%= u.fullname %>
+                                        <% if (u.status === "lock") { %>
+                                            <i class="bi bi-lock-fill text-danger ms-1" style="font-size: 12px;"></i>
+                                        <% } %>
+                                    </div>
+                                    <small class="text-muted" style="font-size: 11px;">ID: <%= u._id.toString().slice(-6).toUpperCase() %></small>
+                                </td>
+                                <td>
+                                    <div class="text-secondary small">
+                                        <i class="bi bi-envelope-at me-2"></i><%= u.email %>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-primary border px-3 py-2 rounded-3">
+                                        @<%= u.username %>
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                                        <i class="bi bi-mortarboard-fill me-1"></i> Học viên
+                                    </span>
+                                </td>
+                                <td class="text-center pe-4" style="overflow: visible;">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-dark p-0 shadow-none" type="button" 
+                                            data-bs-toggle="dropdown" 
+                                            data-bs-boundary="viewport">
+                                        <i class="bi bi-three-dots-vertical fs-5"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="z-index: 9999;">
+                                        <li>
+                                            <a class="dropdown-item py-2" href="/hocvien/chitiet/<%= u._id %>">
+                                                <i class="bi bi-eye me-2 text-info"></i> Thông tin 
+                                            </a>
+                                        </li>
+
+                                        <% if (currentUser && currentUser.role === 'admin') { %>
+                                            <li>
+                                                <a class="dropdown-item py-2" href="/hocvien/sua/<%= u._id %>">
+                                                    <i class="bi bi-pencil me-2 text-warning"></i> Chỉnh sửa
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger btn-delete-hocvien py-2" 
+                                                href="javascript:void(0)" 
+                                                data-id="<%= u._id %>" 
+                                                data-name="<%= u.fullname %>">
+                                                    <i class="bi bi-trash3 me-2"></i> Xóa học viên
+                                                </a>
+                                            </li>
+                                        <% } %>
+                                    </ul>
+                                </div>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">Chưa có học viên nào.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" action="/hocvien/xoa" method="POST" style="display: none;">
+    <input type="hidden" name="id" id="deleteId">
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Tìm kiếm học viên
+    function searchStudent() {
+        let input = document.getElementById("studentSearchInput");
+        let filter = input.value.toLowerCase().trim();
+        let tbody = document.getElementById("studentTableBody");
+        let rows = tbody.getElementsByTagName("tr");
+        let count = 0;
+
+        for (let i = 0; i < rows.length; i++) {
+            let nameDiv = rows[i].querySelector(".student-name");
+            if (nameDiv) {
+                let nameText = nameDiv.textContent || nameDiv.innerText;
+                if (nameText.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = ""; 
+                    count++;
+                } else {
+                    rows[i].style.display = "none"; 
+                }
+            }
+        }
+
+        // Hiển thị số lượng kết quả
+        let searchCountBadge = document.getElementById("searchCount");
+        if (filter !== "") {
+            searchCountBadge.classList.remove("d-none");
+            searchCountBadge.innerText = `Đã tìm thấy ${count} học viên phù hợp`;
+        } else {
+            searchCountBadge.classList.add("d-none");
+        }
+    }
+
+    // Script xử lý xóa học viên 
+    document.querySelectorAll('.btn-delete-hocvien').forEach(button => {
+        button.addEventListener('click', function() {
+            const studentId = this.getAttribute('data-id');
+            const studentName = this.getAttribute('data-name');
+
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa học viên "${studentName}" không?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('deleteForm');
+                    document.getElementById('deleteId').value = studentId;
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,62 @@
+<style>
+    /* Ẩn các menu chữ (Trang chủ, Tuyển sinh...) */
+    .nav-item, 
+    .navbar-nav,
+    .d-flex.align-items-center.gap-2, /* Ẩn cụm nút Đăng nhập nếu có */
+    header .btn { 
+        display: none !important; 
+    }
+
+    /* Giữ lại logo và đảm bảo thanh header vẫn tồn tại */
+    header, nav {
+        display: block !important;
+        min-height: 70px; /* Giữ độ cao cho thanh trắng */
+    }
+
+    /* Đảm bảo logo vẫn hiển thị */
+    .navbar-brand, .navbar-brand img {
+        display: block !important;
+    }
+</style>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow border-0 rounded-4" style="width: 100%; max-width: 450px;">
+        <div class="card-body p-4 p-md-5">
+            <h3 class="fw-bold text-primary text-center mb-4">Tạo mật khẩu mới</h3>
+            
+            <% if (error) { %>
+                <div class="alert alert-danger py-2 small text-center"><%= error %></div>
+            <% } %>
+
+            <form action="/quen-mat-khau" method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Tên đăng nhập</label>
+                    <input type="text" name="username" class="form-control" placeholder="Nhập tên tài khoản" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Email đã đăng ký</label>
+                    <input type="email" name="email" class="form-control" placeholder="Nhập email để xác minh" required>
+                </div>
+                
+                <hr class="mt-4 mb-3">
+                
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-danger">Mật khẩu mới</label>
+                    <input type="password" name="newPassword" class="form-control" placeholder="Tối thiểu 6 ký tự" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-danger">Xác nhận mật khẩu mới</label>
+                    <input type="password" name="confirmPassword" class="form-control" placeholder required>
+                </div>
+
+                <div class="mt-5"> 
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Xác nhận đổi mật khẩu</button>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a href="/login" class="text-decoration-none small text-muted">Quay lại đăng nhập</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

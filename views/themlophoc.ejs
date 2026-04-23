@@ -1,0 +1,114 @@
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <a href="/lophoc" class="text-decoration-none text-muted small">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách lớp
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="fw-bold text-primary mb-4">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Thêm lớp học mới
+                    </h3>
+
+                    <form id="formThemLop" action="/lophoc/them" method="POST">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Mã lớp học</label>
+                                <input type="text" name="classCode" class="form-control" placeholder="Nhập mã lớp...">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Tên lớp học</label>
+                                <input type="text" id="className" name="className" class="form-control rounded-3 py-2" placeholder="Ví dụ: Tiếng Anh" required>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Thuộc khóa học tổng quát</label>
+                                    <select name="courseId" class="form-select form-control-lg rounded-3 shadow-sm" required>
+                                        <option value="" selected disabled>-- Chọn khóa học --</option>
+                                        <% listKhoaHoc.forEach(kh => { %>
+                                            <option value="<%= kh._id %>"><%= kh.ten %></option>
+                                        <% }) %>
+                                    </select>
+                                    <div class="form-text mt-1 text-primary">
+                                        <i class="bi bi-info-circle me-1"></i> Lớp học sẽ tự động xuất hiện trong danh sách của khóa học này.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 bg-light border-start border-primary border-4">
+                                    <div class="small fw-bold text-dark mb-1">
+                                        <i class="bi bi-info-circle-fill me-1 text-primary"></i> Lưu ý hệ thống:
+                                    </div>
+                                    <div class="small text-muted">
+                                        Sau khi tạo lớp thành công, bạn sẽ được chuyển đến trang thiết lập môn học để chỉ định giảng viên cho từng học phần.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Sĩ số tối đa</label>
+                                <input type="number" name="maxStudents" class="form-control rounded-3 py-2" value="30">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Ngày khai giảng</label>
+                                <input type="date" name="startDate" class="form-control rounded-3 py-2" value="2026-04-17">
+                            </div>
+
+                            <div class="col-12 mt-5 d-flex justify-content-center align-items-center">
+                                <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm">
+                                    Tạo lớp học
+                                </button>
+                                <a href="/lophoc" class="btn btn-light px-4 py-2 rounded-pill ms-2">Hủy bỏ</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.getElementById('btnSubmitLop').addEventListener('click', function() {
+        // Lấy thông tin từ các ô nhập để hiện thông báo
+        const maLop = document.getElementById('classCode').value;
+        const tenLop = document.getElementById('className').value;
+
+        // Kiểm tra nếu chưa nhập tên hoặc mã lớp thì báo lỗi trước
+        if (!maLop || !tenLop) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Thiếu thông tin',
+                text: 'Vy ơi, bạn cần nhập đầy đủ Mã lớp và Tên lớp nhé!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return;
+        }
+
+        // Hiện hộp thoại xác nhận
+        Swal.fire({
+            title: 'Xác nhận tạo lớp học?',
+            html: `Hệ thống sẽ khởi tạo lớp <b>${tenLop}</b> (${maLop}). <br>Bạn có chắc chắn muốn tiếp tục?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#0d6efd',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý, tạo lớp',
+            cancelButtonText: 'Hủy bỏ',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Nếu đồng ý thì mới gửi form
+                document.getElementById('formThemLop').submit();
+            }
+        });
+    });
+</script>

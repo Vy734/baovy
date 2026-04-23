@@ -1,0 +1,119 @@
+<div class="container-fluid py-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="/hocvien/chitiet/<%= student._id %>" class="btn btn-light rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center" 
+           style="width: 40px; height: 40px;">
+            <i class="bi bi-arrow-left fs-5"></i>
+        </a>
+        <div>
+            <h3 class="fw-bold mb-0 text-primary">Lịch sử thanh toán</h3>
+            <p class="text-muted mb-0 small">Học viên: <span class="fw-bold"><%= student.fullname %></span></p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-primary text-white">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="opacity-75 mb-1">Tổng học phí còn nợ</h5>
+                    <h1 class="fw-bold mb-0"><%= (student.debt || 0).toLocaleString() %>đ</h1>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <button class="btn btn-light rounded-pill px-4 fw-bold text-primary">
+                        <i class="bi bi-plus-circle-fill me-2"></i>Ghi nhận đóng phí
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 p-4">
+        <h5 class="fw-bold text-secondary mb-4"><i class="bi bi-clock-history me-2"></i>Các giao dịch gần đây</h5>
+        
+        <div id="paymentHistory">
+            <div class="spec-item row border rounded p-3 mb-3 bg-light mx-0 align-items-center">
+                <div class="col-md-2">
+                    <div class="small fw-bold text-muted text-uppercase">Ngày thu</div>
+                    <div class="fw-bold">08/04/2026</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="small fw-bold text-muted text-uppercase">Nội dung</div>
+                    <div class="text-dark">Đóng phí đợt 1 - Node.js Pro</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="small fw-bold text-muted text-uppercase">Hình thức</div>
+                    <span class="badge bg-info-subtle text-info border border-info-subtle px-2">Chuyển khoản</span>
+                </div>
+                <div class="col-md-3">
+                    <div class="small fw-bold text-muted text-uppercase">Số tiền</div>
+                    <div class="text-success fw-bold">+ 2.000.000đ</div>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button class="btn btn-sm btn-white border rounded-pill shadow-sm">
+                        <i class="bi bi-printer me-1"></i> In phiếu
+                    </button>
+                </div>
+            </div>
+
+            <% if (!student.paymentLogs) { %>
+                <div class="text-center py-5">
+                    <i class="bi bi-receipt display-4 text-light"></i>
+                    <p class="text-muted mt-3">Chưa có dữ liệu thanh toán cho học viên này.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addPaymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i>Lập Phiếu Thu Mới</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/trangthaithanhtoan/them" method="POST">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Chọn học viên cần thu phí</label>
+                        <select name="registrationId" class="form-select" required>
+                            <option value="">-- Chọn danh sách nợ phí --</option>
+                            <% if (typeof registrations !== 'undefined') { %>
+                                <% registrations.forEach(reg => { 
+                                    let conNo = reg.classId.fee - reg.paidAmount;
+                                    if(conNo > 0) { // Chỉ hiện những người còn nợ
+                                %>
+                                    <option value="<%= reg._id %>">
+                                        <%= reg.studentId.fullname %> - <%= reg.classId.className %> (Nợ: <%= conNo.toLocaleString() %>đ)
+                                    </option>
+                                <% } }) %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Số tiền thu (VNĐ)</label>
+                        <input type="number" name="amountPaid" class="form-control form-control-lg text-success fw-bold" placeholder="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Hình thức thanh toán</label>
+                        <select name="paymentMethod" class="form-select">
+                            <option value="Tiền mặt">Tiền mặt</option>
+                            <option value="Chuyển khoản">Chuyển khoản</option>
+                            <option value="Thẻ">Quẹt thẻ</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Ghi chú</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Nội dung đóng phí..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success px-4">Xác nhận thu tiền</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
